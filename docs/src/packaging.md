@@ -18,6 +18,7 @@ the installed CMake package configuration file:
 1. Try to find an installed dependency with CMake.
 2. If it is unavailable during the HEP-CE build, fetch and build it when the
    dependency supports that workflow.
+    1. If Boost is not found, HEP-CE will fail to build.
 3. For native packages, declare the dependency for the operating system package
    manager.
 4. For the TGZ package, install the dependency artifacts and CMake metadata into
