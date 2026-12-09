@@ -53,7 +53,7 @@ protected:
             {"DROP TABLE IF EXISTS moud_transitions;", CreateMoudTransitions(),
              "INSERT INTO moud_transitions VALUES (25, 0, 0, -1, 1.0, 0.0, "
              "0.0);",
-             "INSERT INTO moud_transitions VALUES (25, 1, 4, -1, 0.0, 0.0, "
+             "INSERT INTO moud_transitions VALUES (25, 1, 1, -1, 0.0, 0.0, "
              "1.0);",
              "INSERT INTO moud_transitions VALUES (25, 2, 0, -1, 1.0, 0.0, "
              "0.0);"});
@@ -113,6 +113,7 @@ TEST_F(MoudTest, PostTreatmentTransitionsImmediately) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).Times(0);
     EXPECT_CALL(mock_person, TransitionMOUD()).Times(1);
+    EXPECT_CALL(mock_person, SetMoudStage(0)).Times(1);
     EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
         .Times(1);
     EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kMoud))
@@ -135,6 +136,7 @@ TEST_F(MoudTest, CurrentTreatmentCanTransitionToPostViaSampling) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(2));
     EXPECT_CALL(mock_person, TransitionMOUD()).Times(1);
+    EXPECT_CALL(mock_person, SetMoudStage(0)).Times(1);
     EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
         .Times(1);
     EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kMoud))
@@ -158,6 +160,94 @@ TEST_F(MoudTest, NoneStateCanTransitionToCurrentViaSampling) {
     EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
         .Times(1);
     EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kMoud))
+        .Times(1);
+
+    event->Execute(mock_person, mock_sampler);
+}
+
+TEST_F(MoudTest, CurrentTreatmentSetsStageAtConfiguredStartTime) {
+    behavior.behavior = data::Behavior::kInjection;
+    moud.moud_state = data::MOUD::kCurrent;
+    moud.current_state_concurrent_months = 2;
+    ON_CALL(mock_person, GetBehaviorDetails()).WillByDefault(Return(behavior));
+    ON_CALL(mock_person, GetMoudDetails()).WillByDefault(Return(moud));
+
+    data::Inputs inputs(test_conf, test_db);
+    auto event = event::EventFactory::CreateEvent("MOUD", inputs, "MoudStage");
+    ASSERT_NE(event, nullptr);
+
+    EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(0));
+    EXPECT_CALL(mock_person, SetMoudStage(1)).Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
+        .Times(1);
+
+    event->Execute(mock_person, mock_sampler);
+}
+
+TEST_F(MoudTest, CurrentTreatmentRetainsStageBetweenConfiguredStartTimes) {
+    behavior.behavior = data::Behavior::kInjection;
+    moud.moud_state = data::MOUD::kCurrent;
+    moud.stage = 1;
+    moud.current_state_concurrent_months = 3;
+    ON_CALL(mock_person, GetBehaviorDetails()).WillByDefault(Return(behavior));
+    ON_CALL(mock_person, GetMoudDetails()).WillByDefault(Return(moud));
+
+    data::Inputs inputs(test_conf, test_db);
+    auto event = event::EventFactory::CreateEvent("MOUD", inputs, "MoudStage");
+    ASSERT_NE(event, nullptr);
+
+    EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(0));
+    EXPECT_CALL(mock_person, SetMoudStage(_)).Times(0);
+    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
+        .Times(1);
+
+    event->Execute(mock_person, mock_sampler);
+}
+
+TEST_F(MoudTest, NoneTreatmentStartingAtConfiguredTimeSetsStage) {
+    behavior.behavior = data::Behavior::kInjection;
+    moud.moud_state = data::MOUD::kNone;
+    data::MOUDDetails started_moud = moud;
+    started_moud.moud_state = data::MOUD::kCurrent;
+    started_moud.current_state_concurrent_months = 5;
+    ON_CALL(mock_person, GetBehaviorDetails()).WillByDefault(Return(behavior));
+    EXPECT_CALL(mock_person, GetMoudDetails())
+        .Times(4)
+        .WillOnce(Return(moud))
+        .WillOnce(Return(moud))
+        .WillOnce(Return(started_moud))
+        .WillOnce(Return(started_moud));
+
+    data::Inputs inputs(test_conf, test_db);
+    auto event = event::EventFactory::CreateEvent("MOUD", inputs, "MoudStage");
+    ASSERT_NE(event, nullptr);
+
+    EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(1));
+    EXPECT_CALL(mock_person, TransitionMOUD()).Times(1);
+    EXPECT_CALL(mock_person, SetMoudStage(2)).Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
+        .Times(1);
+
+    event->Execute(mock_person, mock_sampler);
+}
+
+TEST_F(MoudTest, CurrentTreatmentUsesStageForTransitionProbability) {
+    behavior.behavior = data::Behavior::kInjection;
+    moud.moud_state = data::MOUD::kCurrent;
+    moud.stage = 1;
+    ON_CALL(mock_person, GetBehaviorDetails()).WillByDefault(Return(behavior));
+    ON_CALL(mock_person, GetMoudDetails()).WillByDefault(Return(moud));
+
+    data::Inputs inputs(test_conf, test_db);
+    auto event = event::EventFactory::CreateEvent("MOUD", inputs, "MoudStage");
+    ASSERT_NE(event, nullptr);
+
+    EXPECT_CALL(mock_sampler, GetDecision(ElementsAre(
+                                  DoubleEq(0.0), DoubleEq(0.0), DoubleEq(1.0))))
+        .WillOnce(Return(2));
+    EXPECT_CALL(mock_person, TransitionMOUD()).Times(1);
+    EXPECT_CALL(mock_person, SetMoudStage(0)).Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
