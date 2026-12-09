@@ -4,10 +4,10 @@
 // Created: 2025-01-06                                                        //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2025-11-12                                                  //
+// Last Modified: 2026-12-09                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
-// Copyright (c) 2025 Syndemics Lab at Boston Medical Center                  //
+// Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
 
 #ifndef HEPCE_TESTS_PERSONMOCK_HPP_
@@ -85,6 +85,7 @@ public:
     // MOUD Details
     MOCK_METHOD(data::MOUDDetails, GetMoudDetails, (), (const, override));
     MOCK_METHOD(void, SetMoudState, (data::MOUD moud), (override));
+    MOCK_METHOD(void, SetMoudStage, (int stage), (override));
     MOCK_METHOD(void, TransitionMOUD, (), (override));
 
     // Fibrosis

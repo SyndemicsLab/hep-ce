@@ -4,10 +4,10 @@
 // Created Date: 2025-04-23                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2025-10-14                                                  //
+// Last Modified: 2026-12-09                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
-// Copyright (c) 2025 Syndemics Lab at Boston Medical Center                  //
+// Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
 #ifndef HEPCE_TESTS_CONSTANTS_INPUTSDB_HPP_
 #define HEPCE_TESTS_CONSTANTS_INPUTSDB_HPP_
@@ -96,17 +96,27 @@ inline const std::string CreateBehaviorTransitions() {
     return s.str();
 }
 
+inline const std::string CreateMoudStages() {
+    std::stringstream s;
+    s << "CREATE TABLE IF NOT EXISTS moud_stages ("
+         "id INTEGER NOT NULL UNIQUE,"
+         "start_time INTEGER NOT NULL,"
+         "name TEXT NOT NULL,"
+         "PRIMARY KEY(id));";
+    return s.str();
+}
+
 inline const std::string CreateMoudTransitions() {
     std::stringstream s;
     s << "CREATE TABLE IF NOT EXISTS moud_transitions ("
          "age_years INTEGER NOT NULL,"
          "current_moud INTEGER NOT NULL,"
-         "current_duration INTEGER NOT NULL,"
+         "stage INTEGER NOT NULL,"
          "pregnancy INTEGER NOT NULL,"
          "none REAL NOT NULL DEFAULT 0.0,"
          "current REAL NOT NULL DEFAULT 0.0,"
          "post REAL NOT NULL DEFAULT 0.0,"
-         "PRIMARY KEY(age_years, current_moud, current_duration, pregnancy),"
+         "PRIMARY KEY(age_years, current_moud, stage, pregnancy),"
          "FOREIGN KEY(current_moud) REFERENCES moud(id),"
          "FOREIGN KEY(pregnancy) REFERENCES pregnancy_states(id));";
     return s.str();

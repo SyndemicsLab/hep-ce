@@ -42,6 +42,12 @@ protected:
     void SetUp() override {
         BuildSimConf(test_conf);
 
+        ExecuteQueries(test_db,
+                       {"DROP TABLE IF EXISTS moud_stages;", CreateMoudStages(),
+                        "INSERT INTO moud_stages VALUES (0, 1, 'first month');",
+                        "INSERT INTO moud_stages VALUES (1, 2, 'early');",
+                        "INSERT INTO moud_stages VALUES (2, 5, 'sustained');"});
+
         ExecuteQueries(
             test_db,
             {"DROP TABLE IF EXISTS moud_transitions;", CreateMoudTransitions(),
