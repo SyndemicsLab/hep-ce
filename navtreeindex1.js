@@ -1,5 +1,7 @@
 var NAVTREEINDEX1 =
 {
+"classhepce_1_1model_1_1Sampler.html#acd92fc31b56166a34d7af66bd0dc9369":[10,0,0,2,3,5],
+"functions.html":[10,1,0],
 "functions.html":[10,1,0,0],
 "functions_a.html":[10,1,0,1],
 "functions_b.html":[10,1,0,2],
@@ -247,7 +249,5 @@ var NAVTREEINDEX1 =
 "namespacehepce_1_1utils.html#a18eee7eb61fcce1b4a7c0509c86dd277":[9,0,0,3,16],
 "namespacehepce_1_1utils.html#a2ce04e2a874f4684f5e45f763f017536":[9,0,0,3,19],
 "namespacehepce_1_1utils.html#a38e06624598f36a3ad6fde4f5bbe3900":[9,0,0,3,10],
-"namespacehepce_1_1utils.html#a38e06624598f36a3ad6fde4f5bbe3900a08f306bda256f33e3518fc92e71ab1d5":[9,0,0,3,10,0],
-"namespacehepce_1_1utils.html#a38e06624598f36a3ad6fde4f5bbe3900a6577bf4a4ae8c12ae3870e35ba7cd19a":[9,0,0,3,10,3],
-"namespacehepce_1_1utils.html#a38e06624598f36a3ad6fde4f5bbe3900a821da62632c491ea619ead7b31c094bf":[9,0,0,3,10,1]
+"namespacehepce_1_1utils.html#a38e06624598f36a3ad6fde4f5bbe3900a08f306bda256f33e3518fc92e71ab1d5":[9,0,0,3,10,0]
 };

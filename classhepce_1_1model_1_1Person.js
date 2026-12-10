@@ -66,6 +66,7 @@ var classhepce_1_1model_1_1Person =
     [ "SetGenotypeThree", "classhepce_1_1model_1_1Person.html#a6b87e2b5b5bf4bcef49ca983fcb0ca35", null ],
     [ "SetHCV", "classhepce_1_1model_1_1Person.html#af36d781b0e401e54ee6bbbc942f72d60", null ],
     [ "SetHIV", "classhepce_1_1model_1_1Person.html#a39ede2f1646496e7bb10538f4608b5a3", null ],
+    [ "SetMoudStage", "classhepce_1_1model_1_1Person.html#a77af947dec5483824b5a8a3156843cd5", null ],
     [ "SetMoudState", "classhepce_1_1model_1_1Person.html#a02738ad98aa6fcbe56a0c0e2283e482d", null ],
     [ "SetPersonDetails", "classhepce_1_1model_1_1Person.html#a142b6761e38c87a15e1c98f79207d8f1", null ],
     [ "SetPregnancyState", "classhepce_1_1model_1_1Person.html#a390cf861fa92ce89da90472c534b5c63", null ],
