@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-09                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -74,7 +74,11 @@ public:
 
     void SetPersonDetails(const data::PersonSelect &select) override;
 
-    void SetStartTime(const int start_time) override {
+    inline void SetMoudStage(int stage) override {
+        _moud_details.stage = stage;
+    }
+
+    inline void SetStartTime(const int start_time) override {
         _current_time = start_time;
     }
 

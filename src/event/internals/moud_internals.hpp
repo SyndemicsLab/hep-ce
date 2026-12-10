@@ -4,13 +4,16 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-09                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
 #ifndef HEPCE_EVENT_BEHAVIOR_MOUD_INTERNALS_HPP_
 #define HEPCE_EVENT_BEHAVIOR_MOUD_INTERNALS_HPP_
+
+#include <map>
+#include <unordered_map>
 
 #include <hepce/utils/pair_hashing.hpp>
 
@@ -25,6 +28,7 @@ public:
         double current = 0.34;
         double post = 0.33;
     };
+    using stagemap_t = std::map<int, int>;
     using moudmap_t =
         std::unordered_map<utils::tuple_4i, struct moud_transitions,
                            utils::key_hash_4i, utils::key_equal_4i>;
@@ -39,7 +43,8 @@ public:
 
     Moud(const data::Inputs &inputs, const std::string &log)
         : EventBase("moud", inputs, log) {
-        LoadMOUDData();
+        LoadStageData();
+        LoadTransitionData();
         LoadCostData();
         SetCostCategory(model::CostCategory::kMoud);
         SetUtilityCategory(model::UtilityCategory::kMoud);
@@ -54,11 +59,16 @@ public:
     void Execute(model::Person &person, const model::Sampler &sampler) override;
 
 private:
+    stagemap_t _stage_data;
     moudmap_t _moud_data;
     costmap_t _cost_data;
 
+    inline const std::string StageSQL() const {
+        return "SELECT id, start_time FROM moud_stages;";
+    }
+
     inline const std::string TransitionSQL() const {
-        return "SELECT age_years, current_moud, current_duration, pregnancy, "
+        return "SELECT age_years, current_moud, stage, pregnancy, "
                "none, "
                "current, post FROM moud_transitions;";
     }
@@ -68,13 +78,15 @@ private:
     }
 
     void LoadCostData();
-    void LoadMOUDData();
+    void LoadStageData();
+    void LoadTransitionData();
 
     bool HistoryOfOud(const model::Person &person) const;
     bool ActiveOud(const model::Person &person) const;
     std::vector<double>
     GetMoudTransitionProbability(const model::Person &person) const;
-    void CalculateCostAndUtility(model::Person &person);
+    void CalculateCostAndUtility(model::Person &person) const;
+    void UpdateStage(model::Person &person) const;
 };
 } // namespace event
 } // namespace hepce

@@ -4,7 +4,7 @@
 // Created Date: 2025-05-08                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-09                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -28,9 +28,13 @@ void Moud::Execute(model::Person &person, const model::Sampler &sampler) {
     }
     data::MOUD current_moud = person.GetMoudDetails().moud_state;
 
+    // Note: We set the MOUD Stage to 0 whenever we are not in MOUD. This is
+    // an arbitrary choice just to keep things consistent
+
     // If on Post-Treatment transition and quick stop
     if (current_moud == data::MOUD::kPost) {
         person.TransitionMOUD();
+        person.SetMoudStage(0);
         CalculateCostAndUtility(person);
         return;
     }
@@ -38,16 +42,49 @@ void Moud::Execute(model::Person &person, const model::Sampler &sampler) {
     // Draw Transition Probability, increment months or start/stop
     int res = sampler.GetDecision(GetMoudTransitionProbability(person));
 
-    // If Current->Post OR None->Current
-    if ((current_moud == data::MOUD::kCurrent && res == 2) ||
-        (current_moud == data::MOUD::kNone && res == 1)) {
+    if (current_moud == data::MOUD::kNone && res == 1) {
         person.TransitionMOUD();
+        // We must update stage after `TransitionMOUD` because that sets the
+        // concurrent_months_on_moud which is needed for the stage evaluation
+        UpdateStage(person);
+    } else if (current_moud == data::MOUD::kCurrent && res == 2) {
+        person.TransitionMOUD();
+        person.SetMoudStage(0);
+    } else if (current_moud == data::MOUD::kCurrent) {
+        UpdateStage(person);
     }
     // Insert person's behavior cost
     CalculateCostAndUtility(person);
 }
 
-void Moud::LoadMOUDData() {
+void Moud::LoadStageData() {
+    std::any storage = _stage_data;
+    try {
+        GetInputs().SelectFromDatabase(
+            StageSQL(),
+            [](std::any &storage, const SQLite::Statement &stmt) {
+                stagemap_t *temp = std::any_cast<stagemap_t>(&storage);
+                int id = stmt.getColumn(0).getInt();
+                int start_time = stmt.getColumn(1).getInt();
+                (*temp)[start_time] = id;
+            },
+            storage, {});
+    } catch (std::exception &e) {
+        std::stringstream msg;
+        msg << "Error getting MOUD Stage Data: " << e.what();
+        hepce::utils::LogError(GetLogName(), msg.str());
+        return;
+    }
+    _stage_data = std::any_cast<stagemap_t>(storage);
+    if (_stage_data.empty()) {
+        hepce::utils::LogWarning(GetLogName(), "Moud Stage Data is Empty...");
+#ifdef EXIT_ON_WARNING
+        std::exit(EXIT_FAILURE);
+#endif
+    }
+}
+
+void Moud::LoadTransitionData() {
     std::any storage = _moud_data;
     try {
         GetInputs().SelectFromDatabase(
@@ -125,16 +162,17 @@ std::vector<double>
 Moud::GetMoudTransitionProbability(const model::Person &person) const {
     int age_years = static_cast<int>(person.GetAge() / 12.0);
     int moud = static_cast<int>(person.GetMoudDetails().moud_state);
-    int moud_duration = 0;
+
+    // Per the note in `Execute` we assume 0 if a person is not on MOUD
+    int stage = 0;
     if (moud == static_cast<int>(data::MOUD::kCurrent)) {
-        moud_duration = static_cast<int>(
-            person.GetMoudDetails().current_state_concurrent_months);
+        stage = static_cast<int>(person.GetMoudDetails().stage);
     }
+
     int pregnancy =
         static_cast<int>(person.GetPregnancyDetails().pregnancy_state);
 
-    utils::tuple_4i tup =
-        std::make_tuple(age_years, moud, moud_duration, pregnancy);
+    utils::tuple_4i tup = std::make_tuple(age_years, moud, stage, pregnancy);
     std::vector<double> probs;
     try {
         probs = {_moud_data.at(tup).none, _moud_data.at(tup).current,
@@ -142,9 +180,10 @@ Moud::GetMoudTransitionProbability(const model::Person &person) const {
     } catch (std::out_of_range &e) {
         std::stringstream msg;
         msg << "MOUD Transition Probabilities are not found for the person "
-               "details (age, MOUD, MOUD Duration, Pregnancy): "
+               "details (age, MOUD, MOUD Stage, Pregnancy): "
             << age_years << " " << person.GetSex() << " "
-            << person.GetMoudDetails().moud_state << moud_duration
+            << person.GetMoudDetails().moud_state << " "
+            << person.GetMoudDetails().stage << " "
             << person.GetPregnancyDetails().pregnancy_state
             << "! Returning guaranteed injection use.";
         hepce::utils::LogError(GetLogName(), msg.str());
@@ -153,14 +192,34 @@ Moud::GetMoudTransitionProbability(const model::Person &person) const {
     return probs;
 }
 
-void Moud::CalculateCostAndUtility(model::Person &person) {
+void Moud::CalculateCostAndUtility(model::Person &person) const {
     int moud_state = static_cast<int>(person.GetMoudDetails().moud_state);
     int pregnancy =
         static_cast<int>(person.GetPregnancyDetails().pregnancy_state);
     utils::tuple_2i tup = std::make_tuple(moud_state, pregnancy);
 
-    AddEventCost(person, _cost_data[tup].cost);
-    AddEventUtility(person, _cost_data[tup].util);
+    if (_cost_data.find(tup) == _cost_data.end()) {
+        utils::LogWarning(
+            GetLogName(),
+            "No MOUD Cost found for MOUD: " + std::to_string(moud_state) +
+                " and pregnancy status: " + std::to_string(pregnancy));
+#ifdef EXIT_ON_WARNING
+        std::exit(EXIT_FAILURE);
+#endif
+        AddEventCost(person, 0.0);
+        AddEventUtility(person, 0.0);
+        return;
+    }
+    AddEventCost(person, _cost_data.at(tup).cost);
+    AddEventUtility(person, _cost_data.at(tup).util);
 }
+
+void Moud::UpdateStage(model::Person &person) const {
+    int moud_duration = person.GetMoudDetails().current_state_concurrent_months;
+    if (_stage_data.find(moud_duration) != _stage_data.end()) {
+        person.SetMoudStage(_stage_data.at(moud_duration));
+    }
+}
+
 } // namespace event
 } // namespace hepce

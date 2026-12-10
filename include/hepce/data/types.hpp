@@ -4,10 +4,10 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2025-11-12                                                  //
+// Last Modified: 2026-12-09                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
-// Copyright (c) 2025 Syndemics Lab at Boston Medical Center                  //
+// Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
 #ifndef HEPCE_DATA_TYPES_HPP_
 #define HEPCE_DATA_TYPES_HPP_
@@ -377,6 +377,7 @@ std::ostream &operator<<(std::ostream &os, LinkageDetails const &ldet);
 /// @brief Attributes describing MOUD status
 struct MOUDDetails {
     MOUD moud_state = MOUD::kNone;
+    int stage = 0;
     int time_started_moud = -1;
     int current_state_concurrent_months = 0;
     int total_moud_months = 0;
