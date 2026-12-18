@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-09                                                  //
+// Last Modified: 2026-12-18                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -13,7 +13,7 @@
 #define HEPCE_MODEL_PERSONINTERNALS_HPP_
 
 // File Header
-#include <hepce/model/person.hpp>
+#include <hepce/people/person.hpp>
 
 // STL Includes
 #include <algorithm>
@@ -62,13 +62,10 @@ public:
     }
 
     // Implementation Separated Functions
-    void InfectHCV() override;
     void InitiateTreatment(data::InfectionType it) override;
     void SetBehavior(data::Behavior) override;
-    bool IsCirrhotic() const override;
     void Birth(const data::Child &child) override;
     void TransitionMOUD() override;
-    void DevelopHCC(data::HCCState state) override;
     std::string MakePopulationRow() const override;
     void SetMoudState(data::MOUD moud) override;
 
@@ -114,76 +111,8 @@ public:
         return _moud_details;
     }
 
-    // Inline Functions
-    inline void Grow() override {
-        UpdateTimers();
-        _age++;
-        _life_span++;
-    }
-    inline void Die(data::DeathReason death_reason =
-                        data::DeathReason::kBackground) override {
-        _is_alive = false;
-        SetDeathReason(death_reason);
-    }
-    inline void ClearHCV(bool is_acute = false) override {
-        _hcv_details.hcv = data::HCV::kNone;
-        _hcv_details.time_changed = _current_time;
-        if (is_acute) {
-            AddAcuteHCVClearance();
-        }
-    }
-    inline void SetHCV(data::HCV hcv) override {
-        _hcv_details.hcv = hcv;
-        _hcv_details.time_changed = _current_time;
-    }
-    inline void Diagnose(data::InfectionType it) override {
-        _screening_details[it].identified = true;
-        _screening_details[it].time_identified = _current_time;
-        _screening_details[it].times_identified++;
-        _screening_details[it].ab_positive = true;
-    }
-    inline void ClearDiagnosis(data::InfectionType it) override {
-        _screening_details[it].identified = false;
-    }
-    inline void FalsePositive(data::InfectionType it) override {
-        ClearDiagnosis(it);
-        _screening_details[it].times_identified--;
-        if (_screening_details[it].times_identified == 0) {
-            _screening_details[it].time_identified = -1;
-            _screening_details[it].ab_positive = false;
-        }
-    }
-    inline void AddFalseNegative(data::InfectionType it) override {
-        _screening_details[it].num_false_negatives++;
-    }
-
-    inline void AddIdentificationsCleared(data::InfectionType it) override {
-        _screening_details[it].identifications_cleared++;
-    }
-
-    void Screen(data::InfectionType it, data::ScreeningTest test,
-                data::ScreeningType type) override {
-        _screening_details[it].time_of_last_screening = _current_time;
-        if (test == data::ScreeningTest::kAb) {
-            _screening_details[it].num_ab_tests++;
-        } else {
-            _screening_details[it].num_rna_tests++;
-        }
-        _screening_details[it].screen_type = type;
-    }
     inline void GiveSecondStagingTest() override {
         _staging_details.had_second_test = true;
-    }
-
-    // Linking
-    inline void Unlink(data::InfectionType it) override {
-        _linkage_details[it].link_state = data::LinkageState::kUnlinked;
-        _linkage_details[it].time_link_change = _current_time;
-    }
-    inline void Link(data::InfectionType it) override {
-        _linkage_details[it].link_state = data::LinkageState::kLinked;
-        _linkage_details[it].time_link_change = _current_time;
-        _linkage_details[it].link_count++;
     }
 
     // Treatment
@@ -196,7 +125,6 @@ public:
     inline void AddCompletedTreatment(data::InfectionType it) override {
         _treatment_details[it].num_completed++;
     }
-    inline void AddSVR() override { _hcv_details.svrs++; }
     inline void EndTreatment(data::InfectionType it) override {
         _treatment_details[it].initiated_treatment = false;
         _treatment_details[it].in_salvage_treatment = false;
@@ -217,14 +145,6 @@ public:
     }
 
     inline int GetNumberOfOverdoses() const override { return _num_overdoses; }
-    inline void DiagnoseFibrosis(data::MeasuredFibrosisState data) override {
-        _staging_details.measured_fibrosis_state = data;
-        _staging_details.time_of_last_staging = _current_time;
-    }
-    inline void SetFibrosis(data::FibrosisState state) override {
-        _hcv_details.time_fibrosis_state_changed = _current_time;
-        _hcv_details.fibrosis_state = state;
-    }
 
     // Cost Effectiveness
     inline void AddCost(double base_cost, double discount_cost,
@@ -262,9 +182,7 @@ public:
 
     // General Data Handling
     inline bool IsAlive() const override { return _is_alive; }
-    inline void SetGenotypeThree(bool genotype) override {
-        _hcv_details.is_genotype_three = genotype;
-    }
+
     inline bool IsBoomer() const override { return _boomer_classification; }
     inline void SetDeathReason(data::DeathReason death_reason) override {
         _death_reason = death_reason;
@@ -283,8 +201,6 @@ public:
     inline std::pair<double, double> GetCostTotals() const override {
         return _costs->GetTotals();
     }
-
-    inline void DiagnoseHCC() override { _hcc_details.hcc_diagnosed = true; }
 
     inline void SetHIV(data::HIV hiv) override { _hiv_details.hiv = hiv; }
     inline void InfectHIV() override {

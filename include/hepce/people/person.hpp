@@ -4,13 +4,13 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-09                                                  //
+// Last Modified: 2026-12-18                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
-#ifndef HEPCE_MODEL_PERSON_HPP_
-#define HEPCE_MODEL_PERSON_HPP_
+#ifndef HEPCE_PEOPLE_PERSON_HPP_
+#define HEPCE_PEOPLE_PERSON_HPP_
 
 #include <memory>
 #include <string>
@@ -20,8 +20,14 @@
 #include <hepce/model/costing.hpp>
 #include <hepce/model/utility.hpp>
 
-namespace hepce {
-namespace model {
+#include <hepce/people/care_info.hpp>
+#include <hepce/people/drug_info.hpp>
+#include <hepce/people/hcv_info.hpp>
+#include <hepce/people/hiv_info.hpp>
+#include <hepce/people/life_info.hpp>
+#include <hepce/people/liver_info.hpp>
+
+namespace hepce::people {
 class Person {
 public:
     /// Destroys the person.
@@ -39,60 +45,25 @@ public:
     static std::unique_ptr<Person>
     Create(const std::string &log_name = "console");
 
-    /// Advances the person's age and time-dependent state by one timestep.
-    virtual void Grow() = 0;
-    /// Marks the person as dead for the supplied reason.
-    /// @param deathReason Reason for death.
-    virtual void
-    Die(data::DeathReason deathReason = data::DeathReason::kBackground) = 0;
+    virtual CareInfo &CareInfo() = 0;
+    virtual DrugInfo &DrugInfo() = 0;
+    virtual HCVInfo &HCVInfo() = 0;
+    virtual HIVInfo &HIVInfo() = 0;
+    virtual LifeInfo &LifeInfo() = 0;
+    virtual LiverInfo &LiverInfo() = 0;
+
+    /// Sets the person's starting timestep.
+    /// @param start_time Starting timestep.
+    virtual void SetStartTimestep(const int start_time = 0) = 0;
+
+    /// @brief Move to the next timestep by updating all timers
+    virtual void ProgressTimestep() = 0;
+
+    virtual int GetCurrentTimestep() = 0;
 
     /// Sets the person's state from a selected input record.
     /// @param select Input values used to initialize the person.
     virtual void SetPersonDetails(const data::PersonSelect &select) = 0;
-    /// Sets the person's starting timestep.
-    /// @param start_time Starting timestep.
-    virtual void SetStartTime(const int start_time = 0) = 0;
-
-    /// Returns the person's HCV state.
-    virtual data::HCVDetails GetHCVDetails() const = 0;
-    /// Infects the person with HCV.
-    virtual void InfectHCV() = 0;
-    /// Clears HCV infection.
-    /// @param is_acute Whether the cleared infection was acute.
-    virtual void ClearHCV(bool is_acute = false) = 0;
-    /// Sets the person's HCV state.
-    virtual void SetHCV(data::HCV hcv) = 0;
-    /// Records a diagnosis for the specified infection type.
-    virtual void Diagnose(data::InfectionType it) = 0;
-    /// Clears a diagnosis for the specified infection type.
-    virtual void ClearDiagnosis(data::InfectionType it) = 0;
-    /// Records a false-positive result for the specified infection type.
-    virtual void FalsePositive(data::InfectionType it) = 0;
-    /// Returns whether the person's fibrosis state is cirrhotic.
-    virtual bool IsCirrhotic() const = 0;
-    /// Sets the person's fibrosis state.
-    virtual void SetFibrosis(data::FibrosisState) = 0;
-    /// Records a sustained virologic response.
-    virtual void AddSVR() = 0;
-    /// Records a false-negative result for the specified infection type.
-    virtual void AddFalseNegative(data::InfectionType it) = 0;
-    /// Records a cleared identification for the specified infection type.
-    virtual void AddIdentificationsCleared(data::InfectionType it) = 0;
-
-    /// Returns screening details for the specified infection type.
-    virtual data::ScreeningDetails
-    GetScreeningDetails(data::InfectionType it) const = 0;
-    /// Records a screening test for the specified infection type.
-    virtual void Screen(data::InfectionType it, data::ScreeningTest test,
-                        data::ScreeningType type) = 0;
-
-    /// Returns linkage details for the specified infection type.
-    virtual data::LinkageDetails
-    GetLinkageDetails(data::InfectionType it) const = 0;
-    /// Links the person to care for the specified infection type.
-    virtual void Link(data::InfectionType it) = 0;
-    /// Removes the person's linkage to care for the specified infection type.
-    virtual void Unlink(data::InfectionType it) = 0;
 
     /// Returns treatment details for the specified infection type.
     virtual data::TreatmentDetails
@@ -107,11 +78,6 @@ public:
     virtual void InitiateTreatment(data::InfectionType it) = 0;
     /// Ends treatment for the specified infection type.
     virtual void EndTreatment(data::InfectionType it) = 0;
-
-    /// Sets the person's drug-use behavior.
-    virtual void SetBehavior(data::Behavior) = 0;
-    /// Returns the person's drug-use behavior details.
-    virtual data::BehaviorDetails GetBehaviorDetails() const = 0;
 
     /// Toggles the person's current overdose state.
     virtual void ToggleOverdose() = 0;
@@ -128,13 +94,6 @@ public:
     virtual void SetMoudState(data::MOUD moud) = 0;
     /// Advances the person's MOUD state.
     virtual void TransitionMOUD() = 0;
-
-    /// Records a fibrosis staging diagnosis.
-    virtual void DiagnoseFibrosis(data::MeasuredFibrosisState) = 0;
-    /// Returns the person's fibrosis staging details.
-    virtual data::StagingDetails GetFibrosisStagingDetails() const = 0;
-    /// Records administration of a second staging test.
-    virtual void GiveSecondStagingTest() = 0;
 
     /// Adds undiscounted and discounted cost for a category.
     /// @param base_cost Undiscounted cost.
@@ -163,23 +122,6 @@ public:
     virtual double GetDiscountedLifeSpan() const = 0;
     /// Adds a discounted lifespan value.
     virtual void AddDiscountedLifeSpan(double discounted_life) = 0;
-
-    /// Returns whether the person is alive.
-    virtual bool IsAlive() const = 0;
-    /// Sets whether the person has genotype-three HCV.
-    virtual void SetGenotypeThree(bool genotype) = 0;
-    /// Returns whether the person is in the boomer classification.
-    virtual bool IsBoomer() const = 0;
-    /// Sets the person's death reason.
-    virtual void SetDeathReason(data::DeathReason deathReason) = 0;
-    /// Returns the person's death reason.
-    virtual data::DeathReason GetDeathReason() const = 0;
-    /// Returns the person's age.
-    virtual int GetAge() const = 0;
-    /// Returns the person's current timestep.
-    virtual int GetCurrentTimestep() const = 0;
-    /// Returns the person's sex.
-    virtual data::Sex GetSex() const = 0;
 
     /// Returns the person's HIV details.
     virtual data::HIVDetails GetHIVDetails() const = 0;
@@ -219,7 +161,6 @@ protected:
 };
 
 using People = std::vector<std::unique_ptr<Person>>;
-} // namespace model
-} // namespace hepce
+} // namespace hepce::people
 
 #endif // HEPCE_MODEL_PERSON_HPP_

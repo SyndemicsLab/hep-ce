@@ -4,7 +4,7 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-09                                                  //
+// Last Modified: 2026-12-18                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -125,48 +125,6 @@ InfectionType &operator<<(InfectionType &inst, const std::string &str);
 /// Advances an infection type to its next enumerator.
 InfectionType &operator++(InfectionType &inst);
 
-/// @brief HEP-C Infection States
-enum class HCV : int {
-    kNone = 0,    ///< No HCV infection
-    kAcute = 1,   ///< New HCV infection; sub-6 months infected
-    kChronic = 2, ///< Long-term HCV infection
-    kCount = 3    ///< Count of `HCV` Enum
-};
-/// Writes an HCV state to a stream.
-std::ostream &operator<<(std::ostream &os, const HCV &inst);
-/// Parses an HCV state from a string.
-HCV &operator<<(HCV &inst, const std::string &str);
-
-/// @brief HIV Infection States
-enum class HIV : int {
-    kNone = 0, ///< No HIV infection
-    kHiUn = 1, ///< High CD4 count, unsuppressed
-    kHiSu = 2, ///< High CD4 count, suppressed
-    kLoUn = 3, ///< Low CD4 count, unsuppressed
-    kLoSu = 4, ///< Low CD4 count, suppressed
-    kCount = 5 ///< Count of `HIV` Enum
-};
-/// Writes an HIV state to a stream.
-std::ostream &operator<<(std::ostream &os, const HIV &inst);
-/// Parses an HIV state from a string.
-HIV &operator<<(HIV &inst, const std::string &str);
-
-/// @brief Reason a Person Dies
-enum class DeathReason : int {
-    kNa = -1,        ///< Not Dead
-    kBackground = 0, ///< Died from Background Mortality Causes
-    kLiver = 1,      ///< Died from Liver Related Diseases
-    kInfection = 2,  ///< Died from Infection Related Diseases
-    kAge = 3,        ///< Died from Age
-    kOverdose = 4,   ///< Died of Overdose
-    kHiv = 5,        ///< Died of HIV Infection Effects
-    kCount = 6       ///< Count of `DeathReason` Enum
-};
-/// Writes a death reason to a stream.
-std::ostream &operator<<(std::ostream &os, const DeathReason &inst);
-/// Parses a death reason from a string.
-DeathReason &operator<<(DeathReason &inst, const std::string &str);
-
 /// @brief Opioid Usage Behavior Classification
 /// @details There are five possible possible usage classifications.
 enum class Behavior {
@@ -182,103 +140,6 @@ std::ostream &operator<<(std::ostream &os, const Behavior &inst);
 /// Parses a behavior classification from a string.
 Behavior &operator<<(Behavior &inst, const std::string &str);
 
-/// @brief Screening type that led to linkage
-enum class ScreeningType {
-    kNa = -1,          ///< No Fibrosis Screening Applicable
-    kBackground = 0,   ///< Background Fibrosis Screening
-    kIntervention = 1, ///< Intervention Fibrosis Screening
-    kCount = 2         ///< Count of `ScreeningType` Enum
-};
-/// Writes a screening type to a stream.
-std::ostream &operator<<(std::ostream &os, const ScreeningType &inst);
-/// Parses a screening type from a string.
-ScreeningType &operator<<(ScreeningType &inst, const std::string &str);
-
-/// @brief Screening type that led to linkage
-enum class ScreeningTest : int {
-    kNa = -1,  ///< No Screening Test Applicable
-    kAb = 0,   ///< Antibody Screening Test
-    kRna = 1,  ///< RNA Screening Test
-    kCount = 2 ///< Count of `ScreeningTest` Enum
-};
-/// Writes a screening test to a stream.
-std::ostream &operator<<(std::ostream &os, const ScreeningTest &inst);
-/// Parses a screening test from a string.
-ScreeningTest &operator<<(ScreeningTest &inst, const std::string &str);
-
-/// @brief Status of Linkage
-enum class LinkageState {
-    kNever = 0,    ///< Person has never been linked to care
-    kLinked = 1,   ///< Person is currently linked to care
-    kUnlinked = 2, ///< Person was previously linked to care, but not currently
-    kCount = 3     ///< Count of `LinkageState` Enum
-};
-/// Writes a linkage state to a stream.
-std::ostream &operator<<(std::ostream &os, const LinkageState &inst);
-/// Parses a linkage state from a string.
-LinkageState &operator<<(LinkageState &inst, const std::string &str);
-
-/// @brief Classification of Liver Fibrosis Stage
-/// @details HCV infection causes liver fibrosis and cirrhosis and increases
-/// the risk of development of hepatocellular carcinoma (HCC).
-/// These states strictly increase, with the possibility of progressing to
-/// HCC being possible at any time from stage F3 and higher.
-enum class FibrosisState {
-    kNone = -1, ///< No adverse liver effects
-    kF0 = 0,    ///< No Scarring
-    kF1 = 1,    ///< Mild Liver Scarring
-    kF2 = 2,    ///< Scarring has occurred and extends outside the liver area
-    kF3 =
-        3, ///< Fibrosis spreading and forming bridges with other fibrotic liver areas
-    kF4 = 4,     ///< Cirrhosis or advanced scarring
-    kDecomp = 5, ///< Symptomatic cirrhosis; over complications
-    kCount = 6   ///< Count of `FibrosisState` Enum
-};
-/// Writes a fibrosis state to a stream.
-std::ostream &operator<<(std::ostream &os, const FibrosisState &inst);
-/// Parses a fibrosis state from a string.
-FibrosisState &operator<<(FibrosisState &inst, const std::string &str);
-/// Advances a fibrosis state to its next enumerator.
-FibrosisState &operator++(FibrosisState &inst);
-/// Returns the previous fibrosis state before incrementing it.
-FibrosisState operator++(FibrosisState &inst, int);
-
-/// @brief Classification of hepatocellular carcinoma (HCC) state
-/// @details Advanced liver fibrosis and cirrhosis significantly increase
-/// risk of development of HCC, a major complication associated with HCV
-/// infection that has significant mortality and morbidity rates.
-/// <a
-/// href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5863002/">Reference</a>
-enum class HCCState {
-    kNone = 0,  ///< No hepatocellular carcinoma
-    kEarly = 1, ///< Early-stage hepatocellular carcinoma
-    kLate = 2,  ///< Late-stage hepatocellular carcinoma
-    kCount = 3  ///< Count of `HCCState` Enum
-};
-/// Writes an HCC state to a stream.
-std::ostream &operator<<(std::ostream &os, const HCCState &inst);
-/// Parses an HCC state from a string.
-HCCState &operator<<(HCCState &inst, const std::string &str);
-
-/// @brief Clinically staged liver fibrosis stage
-enum class MeasuredFibrosisState {
-    kF01 = 0, ///< Person is measured to be either F0 or F1
-    kF23 = 1, ///< Person is measured to be either F2 or F3
-    kF4 = 2,  ///< Person is measured to be F4 fibrosis, compensated cirrhosis
-    kDecomp = 3, ///< Person has decompensated liver cirrhosis
-    kNone = 4,   ///< Person has never been staged before
-    kCount = 5   ///< Count of `MeasuredFibrosisState` Enum
-};
-/// Writes a measured fibrosis state to a stream.
-std::ostream &operator<<(std::ostream &os, const MeasuredFibrosisState &inst);
-/// Parses a measured fibrosis state from a string.
-MeasuredFibrosisState &operator<<(MeasuredFibrosisState &inst,
-                                  const std::string &str);
-/// Advances a measured fibrosis state to its next enumerator.
-MeasuredFibrosisState &operator++(MeasuredFibrosisState &inst);
-/// Returns the previous measured fibrosis state before incrementing it.
-MeasuredFibrosisState operator++(MeasuredFibrosisState &inst, int);
-
 /// @brief Opioid Use Disorder Treatment States (MOUDs)
 enum class MOUD {
     kNone = 0,    ///< Never in MOUD
@@ -290,17 +151,6 @@ enum class MOUD {
 std::ostream &operator<<(std::ostream &os, const MOUD &inst);
 /// Parses a MOUD state from a string.
 MOUD &operator<<(MOUD &inst, const std::string &str);
-
-/// @brief Biological Sex
-enum class Sex {
-    kMale = 0,   ///< Assigned male at birth
-    kFemale = 1, ///< Assigned female at birth
-    kCount = 2   ///< Count of `Sex` Enum
-};
-/// Writes a biological sex to a stream.
-std::ostream &operator<<(std::ostream &os, const Sex &inst);
-/// Parses a biological sex from a string.
-Sex &operator<<(Sex &inst, const std::string &str);
 
 /// @brief Pregnancy Classification
 /// @details There are three possible pregnancy states.
@@ -324,24 +174,6 @@ enum class UtilityType : int {
     kCount = 2 ///< Count of elements in `UtilityType` Enum
 };
 
-/// @brief Attributes describing an HCV Infection
-struct HCVDetails {
-    // Active statuses
-    HCV hcv = HCV::kNone;
-    FibrosisState fibrosis_state = FibrosisState::kNone;
-    bool is_genotype_three = false;
-    bool seropositive = false;
-    // Time step of change tracking
-    int time_changed = -1;
-    int time_fibrosis_state_changed = -1;
-    // Counters
-    int times_infected = 0;
-    int times_acute_cleared = 0;
-    int svrs = 0;
-};
-/// Writes HCV details to a stream.
-std::ostream &operator<<(std::ostream &os, const HCVDetails &inst);
-
 struct HIVDetails {
     HIV hiv = HIV::kNone;
     int time_changed = -1;
@@ -364,15 +196,6 @@ struct BehaviorDetails {
 };
 /// Writes behavior details to a stream.
 std::ostream &operator<<(std::ostream &os, BehaviorDetails const &behav);
-
-/// @brief Attributes describing Linkage
-struct LinkageDetails {
-    LinkageState link_state = LinkageState::kNever;
-    int time_link_change = -1;
-    int link_count = 0;
-};
-/// Writes linkage details to a stream.
-std::ostream &operator<<(std::ostream &os, LinkageDetails const &ldet);
 
 /// @brief Attributes describing MOUD status
 struct MOUDDetails {
@@ -415,23 +238,6 @@ struct StagingDetails {
 };
 /// Writes staging details to a stream.
 std::ostream &operator<<(std::ostream &os, StagingDetails const &sdet);
-
-/// @brief Attributes describing screening status
-struct ScreeningDetails {
-    // -1 if never screened, otherwise [0, currentTimestep-1)
-    int time_of_last_screening = -1;
-    int num_ab_tests = 0;
-    int num_rna_tests = 0;
-    bool ab_positive = false;
-    bool identified = false;
-    int time_identified = -1;
-    int times_identified = 0;
-    ScreeningType screen_type = ScreeningType::kNa;
-    int num_false_negatives = 0;
-    int identifications_cleared = 0;
-};
-/// Writes screening details to a stream.
-std::ostream &operator<<(std::ostream &os, ScreeningDetails const &sdet);
 
 /// @brief Attributes describing treatment state
 struct TreatmentDetails {
