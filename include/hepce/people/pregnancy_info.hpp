@@ -28,11 +28,15 @@ public:
 
     void Stillbirth(int timestep);
     // Pass-by-value because Child is an enum+bool (very small)
-    void Birth(int timestep, const Child child, bool hcv_exposed = false);
+    void Birth(int timestep, const data::Child child, bool hcv_exposed = false);
 
     void EndPostpartum(int timestep);
+    void ProgressPostpartum(data::PregnancyState state);
 
     inline data::PregnancyState CurrentState() const { return _state; }
+    int GetTimeLastPregnancyChange() const {
+        return static_cast<int>(_pregnancy_change_time);
+    }
 
 private:
     data::PregnancyState _state;
@@ -43,16 +47,8 @@ private:
     uint16_t _hcv_exposure_count;
     uint16_t _hcv_infection_count;
     uint16_t _hcv_test_count;
-    std::vector<Child> _children;
+    std::vector<data::Child> _children;
 };
-
-/// @brief Attributes describing pregnancy
-struct Child {
-    data::HCV hcv = data::HCV::kNone;
-    bool tested = false;
-};
-/// Writes child details to a stream.
-std::ostream &operator<<(std::ostream &os, Child const &inst);
 } // namespace hepce::people
 
 #endif

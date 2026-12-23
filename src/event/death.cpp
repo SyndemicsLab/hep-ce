@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -14,8 +14,7 @@
 
 #include "internals/death_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 
 // Factory
 std::unique_ptr<Event> Death::Create(const data::Inputs &inputs,
@@ -83,7 +82,7 @@ void Death::LoadData() {
 
 // Private Methods
 bool Death::ReachedMaxAge(people::Person &person) const {
-    if (person.GetAge() >= 1200) {
+    if (person.LifeInfo().GetAgeAsMonths() >= 1200) {
         Die(person, data::DeathReason::kAge);
         return true;
     }
@@ -127,13 +126,12 @@ void Death::LoadBackgroundMortality() {
 
 bool Death::FatalOverdose(people::Person &person,
                           const model::Sampler &sampler) {
-    if (!person.GetCurrentlyOverdosing()) {
+    if (!person.DrugInfo().IsOverdosing()) {
         return false;
     }
 
     if (sampler.GetDecision({_probability_of_overdose_fatality,
                              1 - _probability_of_overdose_fatality}) != 0) {
-        person.ToggleOverdose();
         SetCostCategory(data::CostCategory::kOverdose);
         AddEventCost(person, _fatal_overdose_cost);
         return false;
@@ -144,7 +142,7 @@ bool Death::FatalOverdose(people::Person &person,
 
 bool Death::HivDeath(people::Person &person,
                      const model::Sampler &sampler) const {
-    if (person.GetHIVDetails().hiv == data::HIV::kNone) {
+    if (person.HIVInfo().GetHIVStatus() == data::HIV::kNone) {
         return false;
     }
     if (sampler.GetDecision({_hiv_mortality_probability}) == 0) {
@@ -156,16 +154,16 @@ bool Death::HivDeath(people::Person &person,
 
 double Death::GetFibrosisMortalityProbability(people::Person &person) const {
 
-    if (person.GetHCVDetails().fibrosis_state == data::FibrosisState::kF4) {
-        if (person.GetHCVDetails().hcv == data::HCV::kNone) {
+    if (person.LiverInfo().GetFibrosisState() == data::FibrosisState::kF4) {
+        if (person.HCVInfo().GetHCVStatus() == data::HCV::kNone) {
             return _f4_uninfected_probability;
         } else {
             return _f4_infected_probability;
         }
 
-    } else if (person.GetHCVDetails().fibrosis_state ==
+    } else if (person.LiverInfo().GetFibrosisState() ==
                data::FibrosisState::kDecomp) {
-        if (person.GetHCVDetails().hcv == data::HCV::kNone) {
+        if (person.HCVInfo().GetHCVStatus() == data::HCV::kNone) {
             return _decomp_uninfected_probability;
         } else {
             return _decomp_infected_probability;
@@ -188,14 +186,13 @@ void Death::GetSMRandBackgroundProb(people::Person &person, double &background,
         return;
     }
     // age, gender, drug
-    int age_years = static_cast<int>(person.GetAge() / 12.0);
-    int gender = static_cast<int>(person.GetSex());
-    int drug_behavior = static_cast<int>(person.GetBehaviorDetails().behavior);
+    int age_years = static_cast<int>(person.LifeInfo().GetAgeAsYears());
+    int gender = static_cast<int>(person.LifeInfo().GetSex());
+    int drug_behavior = static_cast<int>(person.DrugInfo().CurrentBehavior());
     utils::tuple_3i tup = std::make_tuple(age_years, gender, drug_behavior);
     auto temp = _background_data.at(tup);
     background = temp.back_mort;
     smr = temp.smr;
 }
 
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

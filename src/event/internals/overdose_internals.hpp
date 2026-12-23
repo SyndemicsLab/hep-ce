@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -16,8 +16,7 @@
 
 #include "base_event_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 class Overdose : public virtual EventBase {
 public:
     struct OverdoseData {
@@ -62,7 +61,6 @@ private:
 
     void CalculateCostAndUtility(people::Person &person);
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif // HEPCE_EVENT_BEHAVIOR_OVERDOSE_INTERNALS_HPP_

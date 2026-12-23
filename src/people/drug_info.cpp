@@ -4,7 +4,7 @@
 // Created Date: 2026-12-22                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -25,8 +25,11 @@ void DrugInfo::ProgressTimestep(int timestep) {
     }
 
     _concurrent_moud_months++;
+    ProgressMOUDStage();
     ResetOverdose();
 }
+
+void DrugInfo::ProgressMOUDStage() {}
 
 void DrugInfo::Overdose() {
     if (_current_overdose) {
@@ -55,10 +58,13 @@ void DrugInfo::NextMOUD(int timestep) {
     }
     _concurrent_moud_months = 0;
     if (_moud == data::MOUD::kCurrent) {
+        _stage = data::MOUDStage::kNone;
         _moud = data::MOUD::kPost;
     } else if (_moud == data::MOUD::kPost) {
+        _stage = data::MOUDStage::kNone;
         _moud = data::MOUD::kNone;
     } else if (_moud == data::MOUD::kNone) {
+        _stage = data::MOUDStage::kStarting;
         _moud = data::MOUD::kCurrent;
         _time_started_moud = static_cast<int16_t>(timestep);
     }

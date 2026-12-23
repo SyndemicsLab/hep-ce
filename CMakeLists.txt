@@ -84,25 +84,44 @@ add_library(hepce::hepce_model ALIAS hepce_model)
 set(HEPCE_HEADERS
     include/hepce/hepce.hpp
     include/hepce/version.hpp
+    include/hepce/data/care.hpp
+    include/hepce/data/costing.hpp
+    include/hepce/data/drug.hpp
+    include/hepce/data/infectious_diseases.hpp
     include/hepce/data/inputs.hpp
+    include/hepce/data/life.hpp
+    include/hepce/data/liver.hpp
+    include/hepce/data/pregnancy.hpp
     include/hepce/data/types.hpp
     include/hepce/data/writer.hpp
-    include/hepce/event/event.hpp
+
     include/hepce/event/event_factory.hpp
-    include/hepce/model/costing.hpp
-    include/hepce/model/person.hpp
+    include/hepce/event/event.hpp
+
     include/hepce/model/sampler.hpp
     include/hepce/model/simulation.hpp
-    include/hepce/model/utility.hpp
+
+    include/hepce/people/care_info.hpp
+    include/hepce/people/costing_info.hpp
+    include/hepce/people/drug_info.hpp
+    include/hepce/people/hcv_info.hpp
+    include/hepce/people/hiv_info.hpp
+    include/hepce/people/life_info.hpp
+    include/hepce/people/liver_info.hpp
+    include/hepce/people/person.hpp
+    include/hepce/people/pregnancy_info.hpp
+    include/hepce/people/treatment_info.hpp
+
     include/hepce/utils/config.hpp
     include/hepce/utils/formatting.hpp
     include/hepce/utils/logging.hpp
     include/hepce/utils/math.hpp
     include/hepce/utils/pair_hashing.hpp
+
+    include/hepce/hepce.hpp
 )
 
 set(HEPCE_INTERNAL_HEADERS
-    src/data/internals/writer_internals.hpp
     src/event/internals/aging_internals.hpp
     src/event/internals/all_events.hpp
     src/event/internals/base_event_internals.hpp
@@ -127,17 +146,18 @@ set(HEPCE_INTERNAL_HEADERS
     src/event/internals/pregnancy_internals.hpp
     src/event/internals/progression_internals.hpp
     src/event/internals/staging_internals.hpp
-    src/model/internals/costing_internals.hpp
-    src/model/internals/person_internals.hpp
+    
     src/model/internals/sampler_internals.hpp
     src/model/internals/simulation_internals.hpp
     src/model/internals/utility_internals.hpp
+
     src/utils/internals/logging_internals.hpp
 )
 
 set(HEPCE_SOURCE_FILES
     src/data/types.cpp
     src/data/writer.cpp
+
     src/event/aging.cpp
     src/event/behavior_changes.cpp
     src/event/death.cpp
@@ -157,11 +177,21 @@ set(HEPCE_SOURCE_FILES
     src/event/pregnancy.cpp
     src/event/progression.cpp
     src/event/staging.cpp
-    src/model/costing.cpp
-    src/model/person.cpp
+
     src/model/sampler.cpp
     src/model/simulation.cpp
     src/model/utility.cpp
+
+    src/people/care_info.cpp
+    src/people/costing_info.cpp
+    src/people/drug_info.cpp
+    src/people/hcv_info.cpp
+    src/people/life_info.cpp
+    src/people/liver_info.cpp
+    src/people/person.cpp
+    src/people/pregnancy_info.cpp
+    src/people/treatment_info.cpp
+
     src/utils/logging.cpp
 )
 

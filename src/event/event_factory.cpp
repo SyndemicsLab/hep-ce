@@ -4,7 +4,7 @@
 // Created Date: 2026-03-19                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -16,8 +16,7 @@
 
 #include "internals/all_events.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 std::unique_ptr<Event> EventFactory::CreateEvent(const std::string &name,
                                                  const data::Inputs &inputs,
                                                  const std::string &log_name) {
@@ -77,5 +76,4 @@ std::unique_ptr<Event> EventFactory::CreateEvent(const std::string &name,
     }
     return nullptr;
 }
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

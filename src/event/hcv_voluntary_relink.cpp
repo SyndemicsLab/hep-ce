@@ -4,7 +4,7 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -15,8 +15,7 @@
 #include <hepce/utils/config.hpp>
 #include <hepce/utils/formatting.hpp>
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 
 // Factory
 std::unique_ptr<Event> VoluntaryRelink::Create(const data::Inputs &inputs,
@@ -32,12 +31,13 @@ void VoluntaryRelink::Execute(people::Person &person,
     }
     // if linked or never linked OR too long since last linked
     if (Unlinked(person) && RelinkInTime(person) &&
-        (person.GetHCVDetails().hcv != data::HCV::kNone) &&
+        (person.HCVInfo().GetHCVStatus() != data::HCV::kNone) &&
         (sampler.GetDecision({_relink_probability}) == 0)) {
-        person.Screen(data::InfectionType::kHcv, data::ScreeningTest::kRna,
-                      data::ScreeningType::kBackground);
+        person.CareInfo().Screen(person.GetCurrentTimestep(),
+                                 data::ScreeningTest::kRna,
+                                 data::ScreeningType::kBackground);
         AddEventCost(person, _cost);
-        person.Link(data::InfectionType::kHcv);
+        person.CareInfo().Link(person.GetCurrentTimestep());
     }
 }
 
@@ -54,5 +54,4 @@ void VoluntaryRelink::LoadData() {
                                        GetInputs());
 }
 
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

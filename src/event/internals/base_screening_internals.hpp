@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -54,8 +54,7 @@ public:
             return;
         }
         // if a person is already linked, skip screening
-        if (person.GetLinkageDetails(GetInfectionType()).link_state ==
-            data::LinkageState::kLinked) {
+        if (person.CareInfo().GetLinkState() == data::LinkageState::kLinked) {
             return;
         }
 
@@ -74,8 +73,6 @@ public:
     }
 
 protected:
-    virtual data::InfectionType GetInfectionType() const = 0;
-
     inline void LoadScreeningData() {
         std::any storage = screenmap_t{};
         try {
@@ -83,7 +80,7 @@ protected:
                                            storage, {});
         } catch (std::exception &e) {
             std::stringstream msg;
-            msg << "Error getting " << GetInfectionType()
+            msg << "Error getting"
                 << " Screening Data: " << e.what();
             hepce::utils::LogError(GetLogName(), msg.str());
             return;
@@ -91,7 +88,7 @@ protected:
         _probability = std::any_cast<screenmap_t>(storage);
         if (_probability.empty()) {
             std::stringstream s;
-            s << GetInfectionType() << " Linking Data is Empty...";
+            s << "Linking Data is Empty...";
             hepce::utils::LogWarning(GetLogName(), s.str());
 #ifdef EXIT_ON_WARNING
             std::exit(EXIT_FAILURE);
@@ -188,10 +185,10 @@ private:
 
     inline double GetScreeningProbability(people::Person &person,
                                           const std::string &colname) {
-        int age_years = static_cast<int>(person.GetAge() / 12.0);
-        int gender = static_cast<int>(person.GetSex());
+        int age_years = static_cast<int>(person.LifeInfo().GetAgeAsYears());
+        int gender = static_cast<int>(person.LifeInfo().GetSex());
         int drug_behavior =
-            static_cast<int>(person.GetBehaviorDetails().behavior);
+            static_cast<int>(person.DrugInfo().CurrentBehavior());
         utils::tuple_3i tup = std::make_tuple(age_years, gender, drug_behavior);
 
         double probability = 0.0;
@@ -200,7 +197,7 @@ private:
         } else if (colname == "intervention_screen_probability") {
             probability = _probability[tup].intervention;
         }
-        if (person.IsBoomer()) {
+        if (person.LifeInfo().IsBoomer()) {
             // there is no need to scale the probability up if it is already 1.
             // it is also outside the domain of ln(1-prob), needed by
             // `ProbabilityToRate()`
@@ -248,8 +245,8 @@ private:
             return false;
         }
         bool period_reached =
-            (GetTimeSince(person, person.GetScreeningDetails(GetInfectionType())
-                                      .time_of_last_screening) >=
+            (GetTimeSince(person,
+                          person.CareInfo().GetTimeLastScreenChange()) >=
              GetScreeningPeriod());
         bool is_first_timestep = (person.GetCurrentTimestep() == 1);
         return (period_reached || is_first_timestep);
@@ -268,14 +265,10 @@ private:
                                   const data::ScreeningTest &test,
                                   const model::Sampler &sampler) {
         bool result = RunTest(person, type, test, sampler);
-        if (!result && person.GetHCVDetails().hcv != data::HCV::kNone) {
-            if (person.GetScreeningDetails(GetInfectionType()).identified) {
-                person.AddIdentificationsCleared(GetInfectionType());
-            }
-            person.AddFalseNegative(GetInfectionType());
-            person.ClearDiagnosis(GetInfectionType());
-        } else if (!result) {
-            person.ClearDiagnosis(GetInfectionType());
+        bool fp = (person.HCVInfo().GetHCVStatus() != data::HCV::kNone);
+        if (!result) {
+            person.CareInfo().ClearDiagnosis(person.GetCurrentTimestep(),
+                                             data::Disease::kHCV, fp);
         }
         return result;
     }
@@ -284,8 +277,8 @@ private:
                         const data::ScreeningTest &test,
                         const model::Sampler &sampler) {
         double probability = GetScreeningTypeSensitivitySpecificity(
-            person.GetHCVDetails().hcv, test, type);
-        person.Screen(GetInfectionType(), test, type);
+            person.HCVInfo().GetHCVStatus(), test, type);
+        person.CareInfo().Screen(person.GetCurrentTimestep(), test, type);
         bool result = (sampler.GetDecision({probability}) == 0) ? true : false;
 
         InsertScreeningCost(person, type, test);
@@ -341,8 +334,7 @@ private:
     /// @param person The Person undergoing an Intervention Screening
     inline void Screen(data::ScreeningType type, people::Person &person,
                        const model::Sampler &sampler) {
-        bool identified =
-            person.GetScreeningDetails(GetInfectionType()).identified;
+        bool identified = person.CareInfo().CurrentlyIdentified();
 
         // if person is intervention screening and not identified OR background
         // screened
@@ -353,7 +345,7 @@ private:
             return;
         }
         // if a person does not have antibodies, then first do an antibody test; if positive the AB test is positive, do an RNA test
-        if (!person.GetScreeningDetails(GetInfectionType()).ab_positive &&
+        if (!person.CareInfo().HasAntibodies() &&
             !HandleTestResults(person, type, data::ScreeningTest::kAb,
                                sampler)) {
             return;
@@ -364,7 +356,8 @@ private:
 
         // if RNA test is positive and not previously identified, diagnose
         if (result && !identified) {
-            person.Diagnose(GetInfectionType());
+            person.CareInfo().Diagnose(person.GetCurrentTimestep(),
+                                       data::Disease::kHCV, false);
         }
     }
 };

@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -17,8 +17,7 @@
 // Local Includes
 #include "internals/hcv_treatment_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 
 // Factory
 std::unique_ptr<Event> HCVTreatment::Create(const data::Inputs &inputs,
@@ -142,7 +141,7 @@ bool HCVTreatment::InitiateTreatment(people::Person &person,
     double treatment_initiation = 0.0;
     try {
         treatment_initiation = _treatment_init_sql_data.at(
-            static_cast<int>(person.GetPregnancyDetails().pregnancy_state));
+            static_cast<int>(person.PregnancyInfo().CurrentState()));
     } catch (std::exception &e) {
         std::stringstream msg;
         msg << "Warning - Failed Reading Treatment Initialization Data: "
@@ -155,11 +154,10 @@ bool HCVTreatment::InitiateTreatment(people::Person &person,
     }
     if (IsEligible(person) &&
         (sampler.GetDecision({treatment_initiation}) == 0)) {
-        person.InitiateTreatment(GetInfectionType());
+        person.TreatmentInfo().Start(person.GetCurrentTimestep(), false);
         return true;
     }
     return false;
 }
 
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -57,10 +57,6 @@ private:
 
     void LoadData();
 
-    inline data::InfectionType GetInfectionType() const override {
-        return data::InfectionType::kHcv;
-    }
-
     static void Callback(std::any &storage, const SQLite::Statement &stmt) {
         hcvtreatmentmap_t *temp = std::any_cast<hcvtreatmentmap_t>(&storage);
         utils::tuple_3i key = std::make_tuple(stmt.getColumn(0).getInt(),
@@ -100,7 +96,7 @@ private:
     }
 
     inline void ResetUtility(people::Person &person) const override {
-        person.SetUtility(1.0, GetUtilityCategory());
+        person.CostingInfo().ResetUtility(GetUtilityCategory());
     }
 
     bool Withdraws(people::Person &person, const model::Sampler &sampler) {
@@ -121,7 +117,7 @@ private:
                      .toxicity_probability}) == 1) {
             return;
         }
-        person.AddToxicReaction(GetInfectionType());
+        person.TreatmentInfo().React();
         AddEventCost(person, GetTreatmentCosts().toxicity);
         AddEventUtility(person, GetTreatmentUtilities().toxicity);
     }

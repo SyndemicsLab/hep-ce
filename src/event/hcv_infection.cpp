@@ -4,7 +4,7 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -17,8 +17,7 @@
 // Local Includes
 #include "internals/hcv_infection_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 
 // Factory
 std::unique_ptr<Event> HCVInfection::Create(const data::Inputs &inputs,
@@ -92,14 +91,13 @@ HCVInfection::GetInfectionProbability(const people::Person &person) {
         return {0.0};
     }
 
-    int age_years = static_cast<int>(person.GetAge() / 12.0);
-    int gender = static_cast<int>(person.GetSex());
-    int drug_behavior = static_cast<int>(person.GetBehaviorDetails().behavior);
+    int age_years = static_cast<int>(person.LifeInfo().GetAgeAsYears());
+    int gender = static_cast<int>(person.LifeInfo().GetSex());
+    int drug_behavior = static_cast<int>(person.DrugInfo().CurrentBehavior());
     utils::tuple_3i tup = std::make_tuple(age_years, gender, drug_behavior);
     double incidence = _infection_data[tup];
 
     return {incidence};
 }
 
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

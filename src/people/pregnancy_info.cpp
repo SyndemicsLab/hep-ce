@@ -4,7 +4,7 @@
 // Created Date: 2026-12-22                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -25,7 +25,12 @@ void PregnancyInfo::Stillbirth(int timestep) {
     _state = data::PregnancyState::kRestrictedPostpartum;
 }
 
-void PregnancyInfo::Birth(int timestep, const Child child, bool hcv_exposed) {
+void PregnancyInfo::ProgressPostpartum(data::PregnancyState state) {
+    _state = state;
+}
+
+void PregnancyInfo::Birth(int timestep, const data::Child child,
+                          bool hcv_exposed) {
     // NOTE: A person can be in postpartum state before giving birth (i.e. multiple births)
     if (hcv_exposed) {
         _hcv_exposure_count++;

@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -118,11 +118,9 @@ protected:
     }
 
     /// @brief
-    /// @return
-    virtual data::InfectionType GetInfectionType() const = 0;
-    /// @brief
     /// @param
     virtual void ResetUtility(people::Person &person) const = 0;
+
     /// @brief
     /// @param
     inline void QuitEngagement(people::Person &person) {
@@ -240,7 +238,7 @@ private:
     /// @return
     bool IsEligibleBehavior(const people::Person &person) const {
         std::stringstream behavior;
-        behavior << person.GetBehaviorDetails().behavior;
+        behavior << person.DrugInfo().CurrentBehavior();
         if (utils::FindInVector<std::string>(_eligibilities.behavior_states,
                                              {behavior.str()})) {
             return false;

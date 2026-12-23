@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -47,16 +47,14 @@ private:
     void LoadData();
 
     inline bool RelinkInTime(const people::Person &person) const {
-        return (GetTimeSince(person,
-                             person.GetLinkageDetails(data::InfectionType::kHcv)
-                                 .time_link_change) <
-                _voluntary_relink_duration);
+        return (
+            GetTimeSince(person, person.CareInfo().GetTimeLastLinkChange()) <
+            _voluntary_relink_duration);
     }
 
     inline bool Unlinked(const people::Person &person) const {
-        return (
-            person.GetLinkageDetails(data::InfectionType::kHcv).link_state ==
-            data::LinkageState::kUnlinked);
+        return (person.CareInfo().GetLinkState() ==
+                data::LinkageState::kUnlinked);
     }
 };
 

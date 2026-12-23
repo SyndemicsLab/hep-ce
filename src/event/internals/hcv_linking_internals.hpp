@@ -45,7 +45,8 @@ private:
         if (person.HCVInfo().GetHCVStatus() != data::HCV::kNone) {
             return false;
         }
-        person.CareInfo().Diagnose(person.GetCurrentTimestep(), true);
+        person.CareInfo().Diagnose(person.GetCurrentTimestep(),
+                                   data::Disease::kHCV, true);
         AddFalsePositiveCost(person, GetCostCategory());
         return true;
     }

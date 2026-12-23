@@ -4,10 +4,10 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2025-05-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
-// Copyright (c) 2025 Syndemics Lab at Boston Medical Center                  //
+// Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
 #ifndef HEPCE_UTILS_FORMATTING_HPP_
 #define HEPCE_UTILS_FORMATTING_HPP_
@@ -18,9 +18,7 @@
 #include <string>
 #include <vector>
 
-namespace hepce {
-namespace utils {
-
+namespace hepce::utils {
 /// Removes leading and trailing spaces from a string in place.
 inline void Trim(std::string &str) {
     while (str[0] == ' ')
@@ -102,7 +100,6 @@ inline bool FindInVector(std::vector<T> searched, std::vector<T> queries) {
     return false;
 }
 
-} // namespace utils
-} // namespace hepce
+} // namespace hepce::utils
 
 #endif // HEPCE_UTILS_FORMATTING_HPP_

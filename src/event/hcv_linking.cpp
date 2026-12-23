@@ -1,10 +1,10 @@
 ////////////////////////////////////////////////////////////////////////////////
 // File: hcv_linking.cpp                                                      //
 // Project: hep-ce                                                            //
-// Created Date: 2025-04-23                                                    //
+// Created Date: 2025-04-23                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -16,8 +16,7 @@
 // Local Includes
 #include "internals/hcv_linking_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 
 // Factory
 std::unique_ptr<Event> HCVLinking::Create(const data::Inputs &inputs,
@@ -50,5 +49,4 @@ void HCVLinking::LoadData() {
         hepce::utils::LogError(GetLogName(), msg.str());
     }
 }
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

@@ -72,4 +72,14 @@ void CostingInfo::AddCost(data::CostCategory category, double cost,
 void CostingInfo::AddUtility(data::UtilityCategory category, double utility) {
     _running_utilities[category] = utility;
 }
+
+void CostingInfo::AddLifespan(int timestep) {
+    _lifespan++;
+    _discounted_lifespan += utils::Discount(1, _discount_rate, timestep);
+}
+
+void CostingInfo::ResetUtility(data::UtilityCategory category) {
+    AddUtility(category, 1.0);
+}
+
 } // namespace hepce::people

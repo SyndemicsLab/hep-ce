@@ -4,7 +4,7 @@
 // Created Date: 2025-04-23                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -30,11 +30,11 @@ void Staging::Execute(people::Person &person, const model::Sampler &sampler) {
         return;
     }
     // 0. Check if Person even has Fibrosis, exit if they are none
-    if (person.GetHCVDetails().fibrosis_state == data::FibrosisState::kNone) {
+    if (person.LiverInfo().GetFibrosisState() == data::FibrosisState::kNone) {
         return;
     }
 
-    int time = person.GetFibrosisStagingDetails().time_of_last_staging;
+    int time = person.LiverInfo().GetTimeLastStaged();
 
     // 1. Check the time since the person's last fibrosis staging test.
     // If the person's last test is more recent than the limit, exit
@@ -60,11 +60,11 @@ void Staging::Execute(people::Person &person, const model::Sampler &sampler) {
                                    "value outside bounds");
         return;
     }
-    data::MeasuredFibrosisState stateOne =
+    data::MeasuredFibrosisState state_one =
         static_cast<data::MeasuredFibrosisState>(res);
 
     // 5. Assign this value as the person's measured state.
-    person.DiagnoseFibrosis(stateOne);
+    person.LiverInfo().DiagnoseFibrosis(person.GetCurrentTimestep(), state_one);
     AddStagingCost(person, _test_one_cost);
 
     // 6. Get a vector of the probabilities of each of the possible fibrosis
@@ -72,7 +72,7 @@ void Staging::Execute(people::Person &person, const model::Sampler &sampler) {
     // specified or not an eligible fibrosis state, end.
     if (_test_two.empty() ||
         !utils::FindInVector<data::FibrosisState>(
-            _testtwo_eligible_fibs, {person.GetHCVDetails().fibrosis_state})) {
+            _testtwo_eligible_fibs, {person.LiverInfo().GetFibrosisState()})) {
         return;
     }
     probs = ProbabilityBuilder(person, _test2_data);
@@ -88,17 +88,17 @@ void Staging::Execute(people::Person &person, const model::Sampler &sampler) {
         return;
     }
 
-    person.GiveSecondStagingTest();
+    person.LiverInfo().GiveSecondTest();
 
-    data::MeasuredFibrosisState stateTwo =
+    data::MeasuredFibrosisState state_two =
         static_cast<data::MeasuredFibrosisState>(sampler.GetDecision(probs));
 
     // determine whether to use latest test value or greatest
     data::MeasuredFibrosisState measured;
     if (_multitest_result_method == "latest") {
-        measured = stateTwo;
+        measured = state_two;
     } else if (_multitest_result_method == "maximum") {
-        measured = std::max<data::MeasuredFibrosisState>(stateOne, stateTwo);
+        measured = std::max<data::MeasuredFibrosisState>(state_one, state_two);
     } else {
         hepce::utils::LogWarning(GetLogName(),
                                  "Invalid multitest result provided: " +
@@ -109,7 +109,7 @@ void Staging::Execute(people::Person &person, const model::Sampler &sampler) {
         return;
     }
     // 8. Assign this state to the person.
-    person.DiagnoseFibrosis(measured);
+    person.LiverInfo().DiagnoseFibrosis(person.GetCurrentTimestep(), measured);
     AddStagingCost(person, _test_two_cost);
 }
 
@@ -140,7 +140,7 @@ const std::vector<double>
 Staging::ProbabilityBuilder(const people::Person &person,
                             const testmap_t &test) const {
     int fibrosis_state =
-        static_cast<int>(person.GetHCVDetails().fibrosis_state);
+        static_cast<int>(person.LiverInfo().GetFibrosisState());
     if (fibrosis_state > static_cast<int>(data::FibrosisState::kCount) ||
         fibrosis_state < static_cast<int>(data::FibrosisState::kNone)) {
         hepce::utils::LogError(

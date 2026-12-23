@@ -26,6 +26,8 @@ public:
     void TimestepUtility(int timestep);
     void AddCost(data::CostCategory category, double cost, int timestep);
     void AddUtility(data::UtilityCategory category, double utility);
+    void AddLifespan(int timestep);
+    void ResetUtility(data::UtilityCategory category);
 
     inline data::LifetimeCost
     GetCategoryTotal(data::CostCategory category) const {
@@ -43,6 +45,7 @@ private:
 
     double _discount_rate;
     uint16_t _lifespan;
+    double _discounted_lifespan;
     std::unordered_map<data::CostCategory, data::LifetimeCost> _costs;
     std::unordered_map<data::UtilityCategory, double> _running_utilities;
     data::LifetimeUtility _life_utility;

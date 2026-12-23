@@ -4,7 +4,7 @@
 // Created Date: 2025-04-23                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -32,18 +32,19 @@ void Pregnancy::Execute(people::Person &person, const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
     }
-    if (person.GetSex() == data::Sex::kMale || person.GetAge() < 180 ||
-        CheckOldAge(person) || CheckPostpartumTime(person)) {
+    if (person.LifeInfo().GetSex() == data::Sex::kMale ||
+        person.LifeInfo().GetAgeAsMonths() < 180 || CheckOldAge(person) ||
+        CheckPostpartumTime(person)) {
         return;
     }
 
     ProgressPostpartum(person);
 
-    if (person.GetPregnancyDetails().pregnancy_state ==
+    if (person.PregnancyInfo().CurrentState() ==
         data::PregnancyState::kPregnant) {
-        if (GetTimeSince(
-                person,
-                person.GetPregnancyDetails().time_of_pregnancy_change) >= 9) {
+        if (GetTimeSince(person,
+                         person.PregnancyInfo().GetTimeLastPregnancyChange()) >=
+            9) {
             AttemptHaveChild(person, sampler);
         }
         return;
@@ -51,14 +52,15 @@ void Pregnancy::Execute(people::Person &person, const model::Sampler &sampler) {
 
     // filter out people who are postpartum past age 45 because they cannot
     // get pregnant anymore (according to the model)
-    if (person.GetAge() > 540) {
+    if (person.LifeInfo().GetAgeAsMonths() > 540) {
         return;
     };
 
     double prob =
-        _pregnancy_data[static_cast<int>(person.GetAge() / 12.0)].pregnant;
+        _pregnancy_data[static_cast<int>(person.LifeInfo().GetAgeAsYears())]
+            .pregnant;
     if (sampler.GetDecision({1 - prob, prob})) {
-        person.Impregnate();
+        person.PregnancyInfo().Impregnate(person.GetCurrentTimestep());
     }
 }
 
@@ -95,22 +97,24 @@ void Pregnancy::LoadData() {
 
 // Private Methods
 void Pregnancy::ProgressPostpartum(people::Person &person) const {
-    auto state = person.GetPregnancyDetails().pregnancy_state;
-    auto time = person.GetPregnancyDetails().time_of_pregnancy_change;
+    auto state = person.PregnancyInfo().CurrentState();
+    auto time = person.PregnancyInfo().GetTimeLastPregnancyChange();
     switch (state) {
     case data::PregnancyState::kRestrictedPostpartum:
         if (GetTimeSince(person, time) >= 4) {
-            person.SetPregnancyState(data::PregnancyState::kYearOnePostpartum);
+            person.PregnancyInfo().ProgressPostpartum(
+                data::PregnancyState::kYearOnePostpartum);
         }
         break;
     case data::PregnancyState::kYearOnePostpartum:
         if (GetTimeSince(person, time) >= 12) {
-            person.SetPregnancyState(data::PregnancyState::kYearTwoPostpartum);
+            person.PregnancyInfo().ProgressPostpartum(
+                data::PregnancyState::kYearTwoPostpartum);
         }
         break;
     case data::PregnancyState::kYearTwoPostpartum:
         if (GetTimeSince(person, time) >= 24) {
-            person.EndPostpartum();
+            person.PregnancyInfo().EndPostpartum(person.GetCurrentTimestep());
         }
         break;
     default:
@@ -121,7 +125,7 @@ void Pregnancy::ProgressPostpartum(people::Person &person) const {
 void Pregnancy::AttemptHaveChild(people::Person &person,
                                  const model::Sampler &sampler) {
     if (CheckStillbirth(person, sampler)) {
-        person.Stillbirth();
+        person.PregnancyInfo().Stillbirth(person.GetCurrentTimestep());
         return;
     }
 
@@ -130,18 +134,18 @@ void Pregnancy::AttemptHaveChild(people::Person &person,
     for (int child = 0; child < num_births; ++child) {
         bool tested = false;
         data::HCV hcv = data::HCV::kNone;
-        if (person.GetHCVDetails().hcv == data::HCV::kChronic) {
+        if (person.HCVInfo().GetHCVStatus() == data::HCV::kChronic) {
             tested = DoChildrenGetTested(sampler);
-            person.AddInfantExposure();
             if (DrawChildInfection(sampler)) {
                 hcv = data::HCV::kChronic;
             }
         }
-        person.Birth(MakeChild(hcv, tested));
+        person.PregnancyInfo().Birth(person.GetCurrentTimestep(),
+                                     MakeChild(hcv, tested), true);
     }
 }
 
-data::Child Pregnancy::MakeChild(const data::HCV &hcv, const bool &test) {
+data::Child Pregnancy::MakeChild(data::HCV hcv, bool test) {
     data::Child child = {hcv, test};
     return child;
 }

@@ -4,7 +4,7 @@
 // Created Date: 2026-12-21                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -33,6 +33,14 @@ enum class PregnancyState : int8_t {
 std::ostream &operator<<(std::ostream &os, const PregnancyState &inst);
 /// Parses a pregnancy state from a string.
 PregnancyState &operator<<(PregnancyState &inst, const std::string &str);
+
+/// @brief Attributes describing pregnancy
+struct Child {
+    HCV hcv = HCV::kNone;
+    bool tested = false;
+};
+/// Writes child details to a stream.
+std::ostream &operator<<(std::ostream &os, Child const &inst);
 
 } // namespace hepce::data
 

@@ -4,7 +4,7 @@
 // Created Date: 2025-05-08                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -14,8 +14,7 @@
 
 #include "internals/moud_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 // Factory
 std::unique_ptr<Event> Moud::Create(const data::Inputs &inputs,
                                     const std::string &log_name) {
@@ -26,30 +25,27 @@ void Moud::Execute(people::Person &person, const model::Sampler &sampler) {
     if (!ValidExecute(person) || !HistoryOfOud(person)) {
         return;
     }
-    data::MOUD current_moud = person.GetMoudDetails().moud_state;
+    data::MOUD current_moud = person.DrugInfo().CurrentMOUD();
 
     // Note: We set the MOUD Stage to 0 whenever we are not in MOUD. This is
     // an arbitrary choice just to keep things consistent
 
     // If on Post-Treatment transition and quick stop
     if (current_moud == data::MOUD::kPost) {
-        person.TransitionMOUD();
-        person.SetMoudStage(0);
+        person.DrugInfo().NextMOUD(person.GetCurrentTimestep());
         CalculateCostAndUtility(person);
         return;
     }
 
     // Draw Transition Probability, increment months or start/stop
+    // 0: none, 1: current, 2: post
     int res = sampler.GetDecision(GetMoudTransitionProbability(person));
 
     if (current_moud == data::MOUD::kNone && res == 1) {
-        person.TransitionMOUD();
-        // We must update stage after `TransitionMOUD` because that sets the
-        // concurrent_months_on_moud which is needed for the stage evaluation
+        person.DrugInfo().NextMOUD(person.GetCurrentTimestep());
         UpdateStage(person);
     } else if (current_moud == data::MOUD::kCurrent && res == 2) {
-        person.TransitionMOUD();
-        person.SetMoudStage(0);
+        person.DrugInfo().NextMOUD(person.GetCurrentTimestep());
     } else if (current_moud == data::MOUD::kCurrent) {
         UpdateStage(person);
     }
@@ -149,28 +145,27 @@ void Moud::LoadCostData() {
 }
 
 bool Moud::HistoryOfOud(const people::Person &person) const {
-    return (person.GetBehaviorDetails().behavior != data::Behavior::kNever);
+    return (person.DrugInfo().CurrentBehavior() != data::Behavior::kNever);
 }
 
 bool Moud::ActiveOud(const people::Person &person) const {
-    data::Behavior b = person.GetBehaviorDetails().behavior;
+    data::Behavior b = person.DrugInfo().CurrentBehavior();
     return (b == data::Behavior::kInjection ||
             b == data::Behavior::kNoninjection);
 }
 
 std::vector<double>
 Moud::GetMoudTransitionProbability(const people::Person &person) const {
-    int age_years = static_cast<int>(person.GetAge() / 12.0);
-    int moud = static_cast<int>(person.GetMoudDetails().moud_state);
+    int age_years = static_cast<int>(person.LifeInfo().GetAgeAsYears());
+    int moud = static_cast<int>(person.DrugInfo().CurrentMOUD());
 
     // Per the note in `Execute` we assume 0 if a person is not on MOUD
     int stage = 0;
     if (moud == static_cast<int>(data::MOUD::kCurrent)) {
-        stage = static_cast<int>(person.GetMoudDetails().stage);
+        stage = static_cast<int>(person.DrugInfo().CurrentMOUDStage());
     }
 
-    int pregnancy =
-        static_cast<int>(person.GetPregnancyDetails().pregnancy_state);
+    int pregnancy = static_cast<int>(person.PregnancyInfo().CurrentState());
 
     utils::tuple_4i tup = std::make_tuple(age_years, moud, stage, pregnancy);
     std::vector<double> probs;
@@ -181,10 +176,10 @@ Moud::GetMoudTransitionProbability(const people::Person &person) const {
         std::stringstream msg;
         msg << "MOUD Transition Probabilities are not found for the person "
                "details (age, MOUD, MOUD Stage, Pregnancy): "
-            << age_years << " " << person.GetSex() << " "
-            << person.GetMoudDetails().moud_state << " "
-            << person.GetMoudDetails().stage << " "
-            << person.GetPregnancyDetails().pregnancy_state
+            << age_years << " " << person.LifeInfo().GetSex() << " "
+            << person.DrugInfo().CurrentMOUD() << " "
+            << person.DrugInfo().CurrentMOUDStage() << " "
+            << person.PregnancyInfo().CurrentState()
             << "! Returning guaranteed injection use.";
         hepce::utils::LogError(GetLogName(), msg.str());
         return {0.0, 0.0, 1.0};
@@ -193,9 +188,8 @@ Moud::GetMoudTransitionProbability(const people::Person &person) const {
 }
 
 void Moud::CalculateCostAndUtility(people::Person &person) const {
-    int moud_state = static_cast<int>(person.GetMoudDetails().moud_state);
-    int pregnancy =
-        static_cast<int>(person.GetPregnancyDetails().pregnancy_state);
+    int moud_state = static_cast<int>(person.DrugInfo().CurrentMOUD());
+    int pregnancy = static_cast<int>(person.PregnancyInfo().CurrentState());
     utils::tuple_2i tup = std::make_tuple(moud_state, pregnancy);
 
     if (_cost_data.find(tup) == _cost_data.end()) {
@@ -215,11 +209,13 @@ void Moud::CalculateCostAndUtility(people::Person &person) const {
 }
 
 void Moud::UpdateStage(people::Person &person) const {
-    int moud_duration = person.GetMoudDetails().current_state_concurrent_months;
+    if (!person.DrugInfo().OnMedication()) {
+        return;
+    }
+    int moud_duration = person.DrugInfo().ConcurrentMonths();
     if (_stage_data.find(moud_duration) != _stage_data.end()) {
-        person.SetMoudStage(_stage_data.at(moud_duration));
+        person.DrugInfo().ProgressMOUDStage();
     }
 }
 
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

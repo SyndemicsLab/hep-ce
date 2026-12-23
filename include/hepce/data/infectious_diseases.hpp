@@ -4,7 +4,7 @@
 // Created Date: 2026-12-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -16,6 +16,11 @@
 #include <string>
 
 namespace hepce::data {
+enum class Disease : int8_t { kHCV = 0, kHIV = 1, kCount = 2 };
+
+std::ostream &operator<<(std::ostream &os, const Disease &inst);
+Disease &operator<<(Disease &inst, const std::string &str);
+
 /// @brief HEP-C Infection States
 enum class HCV : int8_t {
     kNone = 0,    ///< No HCV infection

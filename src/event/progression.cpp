@@ -4,7 +4,7 @@
 // Created Date: 2025-08-08                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -33,21 +33,19 @@ void Progression::Execute(people::Person &person,
         return;
     }
     // can only progress in fibrosis state if actively infected with HCV
-    if (person.GetHCVDetails().hcv == data::HCV::kNone) {
+    if (person.HCVInfo().GetHCVStatus() == data::HCV::kNone) {
         ResolveLiverCostAndUtility(person);
         return;
     }
     // 1. Get current fibrosis status
-    data::FibrosisState fs = person.GetHCVDetails().fibrosis_state;
+    data::FibrosisState fs = person.LiverInfo().GetFibrosisState();
     // 2. Get the transition probability
     std::vector<double> prob = GetTransitionProbability(fs);
     // 3. Draw whether the person's fibrosis state progresses (0
     // progresses)
-    (sampler.GetDecision(prob) == 0) ? ++fs : fs;
-
-    if (fs != person.GetHCVDetails().fibrosis_state) {
+    if (sampler.GetDecision(prob) == 0) {
         // 4. Apply the result state
-        person.SetFibrosis(fs);
+        person.LiverInfo().ProgressFibrosis(person.GetCurrentTimestep());
     }
     ResolveLiverCostAndUtility(person);
 }

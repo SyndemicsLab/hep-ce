@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -38,10 +38,9 @@ void Aging::Execute(people::Person &person, const model::Sampler &sampler) {
     // Set person background utility before accumulating, which makes the first
     // timestep slightly more realistic
     AddBackgroundCostAndUtility(person);
-    person.AccumulateTotalUtility(GetDiscount());
+    person.CostingInfo().TimestepUtility(person.GetCurrentTimestep());
     person.LifeInfo().Grow();
-    person.AddDiscountedLifeSpan(
-        utils::Discount(1, GetDiscount(), person.GetCurrentTimestep()));
+    person.CostingInfo().AddLifespan(person.GetCurrentTimestep());
 }
 
 // Private Methods

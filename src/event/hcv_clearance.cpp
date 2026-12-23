@@ -4,7 +4,7 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -18,8 +18,7 @@
 // Local Includes
 #include "internals/hcv_clearance_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 
 // Factory
 std::unique_ptr<Event> HCVClearance::Create(const data::Inputs &inputs,
@@ -36,13 +35,12 @@ void HCVClearance::Execute(people::Person &person,
     // if person isn't infected or is chronic, nothing to do
     // Also skip if person is already on treatment since we want this to
     // count as SVR
-    if (person.GetHCVDetails().hcv != data::HCV::kAcute ||
-        person.GetTreatmentDetails(data::InfectionType::kHcv)
-            .initiated_treatment) {
+    if (person.HCVInfo().GetHCVStatus() != data::HCV::kAcute ||
+        person.TreatmentInfo().InTreatment()) {
         return;
     }
     if (sampler.GetDecision({_probability, 1 - _probability}) == 0) {
-        person.ClearHCV(true);
+        person.HCVInfo().Clear(person.GetCurrentTimestep());
     }
 }
 
@@ -58,5 +56,4 @@ void HCVClearance::LoadData() {
             utils::RateToProbability(utils::ProbabilityToRate(0.25, 6));
     }
 }
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

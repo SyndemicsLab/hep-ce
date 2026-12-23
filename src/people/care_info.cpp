@@ -4,7 +4,7 @@
 // Created Date: 2026-12-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -25,23 +25,32 @@ void CareInfo::Screen(
     _screen_type = type;
 }
 
-void CareInfo::Diagnose(int timestep, bool false_positive) {
+void CareInfo::Diagnose(int timestep, data::Disease disease,
+                        bool false_positive) {
     if (false_positive) {
         _false_positives++;
         return;
     }
-    _timestep_identified = timestep;
-    _currently_id = true;
-    _identification_count++;
-    _antibodies = true;
+    _currently_id[disease] = true;
+
+    if (disease == data::Disease::kHCV) {
+        _timestep_identified = timestep;
+        _identification_count++;
+        _antibodies = true;
+    }
 }
 
-void CareInfo::ClearDiagnosis(int timestep, bool false_negative) {
-    if (_currently_id) {
+void CareInfo::ClearDiagnosis(int timestep, data::Disease disease,
+                              bool false_negative) {
+    if (disease == data::Disease::kHIV) {
+        // There is no cure for HIV currently
+        return;
+    }
+    if (_currently_id[disease]) {
         _identified_clearances++;
     }
     _time_screen_changed = timestep;
-    _currently_id = false;
+    _currently_id[disease] = false;
     if (false_negative) {
         _false_negatives++;
     }

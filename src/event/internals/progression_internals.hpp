@@ -4,7 +4,7 @@
 // Created Date: 2025-08-08                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -19,8 +19,7 @@
 // Local Includes
 #include "base_event_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 class Progression : public virtual EventBase {
 public:
     struct progression_probabilities {
@@ -71,9 +70,9 @@ private:
     inline const utils::tuple_2i
     TupleBuilder(const people::Person &person) const {
         int hcv_status =
-            (person.GetHCVDetails().hcv == data::HCV::kNone) ? 0 : 1;
+            (person.HCVInfo().GetHCVStatus() == data::HCV::kNone) ? 0 : 1;
         int fibrosis_state =
-            static_cast<int>(person.GetHCVDetails().fibrosis_state);
+            static_cast<int>(person.LiverInfo().GetFibrosisState());
         return std::make_tuple(hcv_status, fibrosis_state);
     }
 
@@ -89,7 +88,7 @@ private:
     /// @param person The person to check if they accrue cost and utility
     inline void ResolveLiverCostAndUtility(people::Person &person) {
         AddProgressionUtility(person);
-        data::FibrosisState fs = person.GetHCVDetails().fibrosis_state;
+        data::FibrosisState fs = person.LiverInfo().GetFibrosisState();
 
         // fibrosis stages that are clinically presenting - using resources for
         // cirrhosis care
@@ -99,15 +98,13 @@ private:
         // If the sim is set to only accrue costs for identified individuals AND
         // they are not identified AND they are not in the clinically presenting
         // fibrosis stages then do not accrue costs.
-        if (_add_if_identified &&
-            !person.GetScreeningDetails(data::InfectionType::kHcv).identified &&
+        if (_add_if_identified && !person.CareInfo().CurrentlyIdentified() &&
             !presenting_fib_stages) {
             return;
         }
         AddProgressionCost(person);
     }
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif

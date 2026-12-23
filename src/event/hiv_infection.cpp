@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -13,8 +13,7 @@
 // Local Includes
 #include "internals/hiv_infection_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 // Factory
 std::unique_ptr<Event> HIVInfection::Create(const data::Inputs &inputs,
                                             const std::string &log_name) {
@@ -28,7 +27,7 @@ void HIVInfection::Execute(people::Person &person,
         return;
     }
     // If already infected, exit immediately
-    if (person.GetHIVDetails().hiv != data::HIV::kNone) {
+    if (person.HIVInfo().GetHIVStatus() != data::HIV::kNone) {
         return;
     }
 
@@ -39,5 +38,4 @@ void HIVInfection::Execute(people::Person &person,
         person.InfectHIV();
     }
 }
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

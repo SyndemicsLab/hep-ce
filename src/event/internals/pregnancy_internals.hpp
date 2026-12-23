@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -14,12 +14,12 @@
 
 #include <sstream>
 
+#include <hepce/data/pregnancy.hpp>
 #include <hepce/utils/formatting.hpp>
 
 #include "base_event_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 class Pregnancy : public virtual EventBase {
 public:
     struct pregnancy_probabilities {
@@ -63,8 +63,8 @@ private:
     void ProgressPostpartum(people::Person &person) const;
 
     inline bool CheckOldAge(const people::Person &person) {
-        bool too_old = person.GetAge() > 540;
-        auto ps = person.GetPregnancyDetails().pregnancy_state;
+        bool too_old = person.LifeInfo().GetAgeAsMonths() > 540;
+        auto ps = person.PregnancyInfo().CurrentState();
         bool pregnant = (ps == data::PregnancyState::kPregnant);
         bool rpostpartum =
             (ps == data::PregnancyState::kRestrictedPostpartum) ||
@@ -75,11 +75,11 @@ private:
     }
 
     inline bool CheckPostpartumTime(const people::Person &person) {
-        bool postpartum = person.GetPregnancyDetails().pregnancy_state ==
+        bool postpartum = person.PregnancyInfo().CurrentState() ==
                           data::PregnancyState::kRestrictedPostpartum;
         bool valid_time =
-            GetTimeSince(
-                person, person.GetPregnancyDetails().time_of_pregnancy_change) <
+            GetTimeSince(person,
+                         person.PregnancyInfo().GetTimeLastPregnancyChange()) <
             3;
         return (postpartum && valid_time);
     }
@@ -91,7 +91,7 @@ private:
 
     inline bool CheckStillbirth(const people::Person &person,
                                 const model::Sampler &sampler) {
-        int age = static_cast<int>(person.GetAge() / 12.0);
+        int age = static_cast<int>(person.LifeInfo().GetAgeAsYears());
         std::vector<double> probs = {_pregnancy_data[age].stillbirth,
                                      1 - _pregnancy_data[age].stillbirth};
         return !sampler.GetDecision(probs);
@@ -122,9 +122,8 @@ private:
     void AttemptHaveChild(people::Person &person,
                           const model::Sampler &sampler);
 
-    data::Child MakeChild(const data::HCV &hcv, const bool &test);
+    data::Child MakeChild(data::HCV hcv, bool test);
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif

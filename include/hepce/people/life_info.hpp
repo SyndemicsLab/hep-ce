@@ -4,7 +4,7 @@
 // Created Date: 2026-12-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -27,10 +27,10 @@ public:
     void Die(data::DeathReason death_reason = data::DeathReason::kBackground);
 
     /// Returns the person's age in months.
-    uint16_t GetAgeAsMonths() const { return _age; }
+    int GetAgeAsMonths() const { return static_cast<int>(_age); }
 
     /// Returns the person's age in years.
-    float GetAgeAsYears() const { return (float)_age / 12.0; }
+    float GetAgeAsYears() const { return static_cast<float>(_age) / 12.0; }
 
     /// Returns the person's sex.
     data::Sex GetSex() const { return _sex; }

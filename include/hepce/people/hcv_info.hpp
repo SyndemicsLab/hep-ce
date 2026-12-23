@@ -4,7 +4,7 @@
 // Created Date: 2026-12-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-18                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -40,9 +40,11 @@ public:
     bool IsGenotypeThree() const { return _geno_three; }
 
     data::HCV GetHCVStatus() const { return _hcv_status; }
-    uint16_t GetInfectionCount() const { return _infection_count; }
-    uint16_t GetAcuteClearanceCount() const { return _acute_clearance_count; }
-    uint16_t GetSVRCount() const { return _svr_count; }
+    int GetInfectionCount() const { return static_cast<int>(_infection_count); }
+    int GetAcuteClearanceCount() const {
+        return static_cast<int>(_acute_clearance_count);
+    }
+    int GetSVRCount() const { return static_cast<int>(_svr_count); }
     int GetTimeLastHCVChange() const { return _time_changed; }
 
 private:

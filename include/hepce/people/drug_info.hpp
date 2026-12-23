@@ -4,7 +4,7 @@
 // Created Date: 2026-12-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -32,7 +32,22 @@ public:
     void ProgressTimestep(int timestep);
 
     void NextMOUD(int timestep);
-    data::MOUD CurrentMOUD() { return _moud; }
+    void ProgressMOUDStage() {
+        if (_stage < data::MOUDStage::kSustained) {
+            _stage++;
+        }
+    }
+    int ConcurrentMonths() { return static_cast<int>(_concurrent_moud_months); }
+
+    bool OnMedication() const { return _moud == data::MOUD::kCurrent; }
+
+    data::MOUD CurrentMOUD() const { return _moud; }
+    inline data::MOUDStage CurrentMOUDStage() const {
+        if (_moud != data::MOUD::kCurrent) {
+            return data::MOUDStage::kNone;
+        }
+        return _stage;
+    }
 
 private:
     void ResetOverdose() { _current_overdose = false; }
@@ -47,7 +62,7 @@ private:
     int16_t _time_started_moud;
     int16_t _concurrent_moud_months;
     int16_t _total_moud_months;
-    int16_t _stage;
+    data::MOUDStage _stage;
 };
 } // namespace hepce::people
 

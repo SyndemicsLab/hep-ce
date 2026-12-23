@@ -4,7 +4,7 @@
 // Created Date: 2026-12-21                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -42,6 +42,19 @@ enum class MOUD : int8_t {
 std::ostream &operator<<(std::ostream &os, const MOUD &inst);
 /// Parses a MOUD state from a string.
 MOUD &operator<<(MOUD &inst, const std::string &str);
+
+enum class MOUDStage : int8_t {
+    kNone = 0,
+    kStarting = 1,
+    kEarly = 2,
+    kSustained = 3
+};
+
+std::ostream &operator<<(std::ostream &os, const MOUDStage &inst);
+MOUDStage &operator<<(MOUDStage &inst, const std::string &str);
+MOUDStage &operator++(MOUDStage &inst);
+MOUDStage operator++(MOUDStage &inst, int);
+
 } // namespace hepce::data
 
 #endif
