@@ -22,15 +22,7 @@ public:
     HCVInfo(data::HCV hcv_status = data::HCV::kNone, bool seropositive = false,
             bool genotype_three = false, uint16_t infection_count = 0,
             uint16_t acute_clearance_count = 0, uint16_t svr_count = 0,
-            int time_changed = 0) {
-        _hcv_status = hcv_status;
-        _seropositive = seropositive;
-        _geno_three = genotype_three;
-        _infection_count = infection_count;
-        _acute_clearance_count = acute_clearance_count;
-        _svr_count = svr_count;
-        _time_changed = time_changed;
-    }
+            int time_changed = 0);
 
     void Infect(int timestep = 0, bool genotype_three = false);
     void ProgressInfection(int timestep = 0);

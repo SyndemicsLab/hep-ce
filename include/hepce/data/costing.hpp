@@ -4,7 +4,7 @@
 // Created Date: 2026-12-21                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -70,6 +70,7 @@ struct LifetimeCost {
 
 std::ostream &operator<<(std::ostream &os, LifetimeCost const &lc);
 bool operator==(LifetimeCost const &lhs, LifetimeCost const &rhs);
+bool operator!=(LifetimeCost const &lhs, LifetimeCost const &rhs);
 
 /// @brief Attributes describing a person's quality of life across the
 /// course of their life
@@ -83,6 +84,7 @@ struct LifetimeUtility {
 std::ostream &operator<<(std::ostream &os, LifetimeUtility const &lu);
 /// Compares two lifetime utility values.
 bool operator==(LifetimeUtility const &lhs, LifetimeUtility const &rhs);
+bool operator!=(LifetimeUtility const &lhs, LifetimeUtility const &rhs);
 
 /// @brief Attributes for an associated cost and utility
 struct CostUtil {
@@ -93,6 +95,7 @@ struct CostUtil {
 std::ostream &operator<<(std::ostream &os, CostUtil const &lu);
 /// Compares two cost and utility values.
 bool operator==(CostUtil const &lhs, CostUtil const &rhs);
+bool operator!=(CostUtil const &lhs, CostUtil const &rhs);
 } // namespace hepce::data
 
 #endif

@@ -22,10 +22,15 @@
 #include <hepce/people/pregnancy_info.hpp>
 #include <hepce/people/treatment_info.hpp>
 
+#include <hepce/data/population.hpp>
+
 namespace hepce::people {
 class Person {
 public:
     Person();
+    static Person FromPopulationRecord(const data::PopulationRecord &record);
+
+    int GetId() const { return _id; }
 
     // Getters for Read-Write Access
     people::CareInfo &CareInfo() { return _care_info; }
@@ -63,6 +68,7 @@ public:
     void ProgressTimestep();
 
 private:
+    int _id;
     uint16_t _current_timestep;
 
     people::CareInfo _care_info;

@@ -24,6 +24,14 @@
 namespace hepce::people {
 class PregnancyInfo {
 public:
+    PregnancyInfo(data::PregnancyState state = data::PregnancyState::kNa,
+                  int16_t pregnancy_change_time = -1,
+                  uint16_t pregnancy_count = 0, uint16_t infant_count = 0,
+                  uint16_t stillbirth_count = 0,
+                  uint16_t hcv_exposure_count = 0,
+                  uint16_t hcv_infection_count = 0,
+                  uint16_t hcv_test_count = 0);
+
     void Impregnate(int timestep);
 
     void Stillbirth(int timestep);

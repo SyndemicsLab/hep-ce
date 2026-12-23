@@ -13,6 +13,18 @@
 #include <hepce/people/hcv_info.hpp>
 
 namespace hepce::people {
+HCVInfo::HCVInfo(data::HCV hcv_status, bool seropositive, bool genotype_three,
+                 uint16_t infection_count, uint16_t acute_clearance_count,
+                 uint16_t svr_count, int time_changed) {
+    _hcv_status = hcv_status;
+    _seropositive = seropositive;
+    _geno_three = genotype_three;
+    _infection_count = infection_count;
+    _acute_clearance_count = acute_clearance_count;
+    _svr_count = svr_count;
+    _time_changed = time_changed;
+}
+
 void HCVInfo::Clear(int timestep, bool acute) {
     _hcv_status = data::HCV::kNone;
     _time_changed = timestep;

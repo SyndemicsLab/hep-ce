@@ -21,6 +21,12 @@ namespace hepce::people {
 class CostingInfo {
 public:
     CostingInfo();
+    CostingInfo(double behavior_utility, double liver_utility,
+                double treatment_utility, double background_utility,
+                double hiv_utility, double moud_utility,
+                double overdose_utility, data::LifetimeUtility life_utility,
+                uint16_t lifespan, double discounted_lifespan,
+                data::LifetimeCost misc_cost);
 
     data::LifetimeCost CostTotals();
     void TimestepUtility(int timestep);

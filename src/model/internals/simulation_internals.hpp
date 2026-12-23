@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-19                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -13,6 +13,8 @@
 #define HEPCE_MODEL_SIMULATIONINTERNALS_HPP_
 
 #include <hepce/model/simulation.hpp>
+
+#include <hepce/data/population_reader.hpp>
 
 #include <string>
 #include <vector>
@@ -23,10 +25,10 @@ class HepceImpl : public virtual Hepce {
 public:
     HepceImpl(const data::Inputs &inputs, const std::string &log_name);
     ~HepceImpl() = default;
-    void Run(const model::People &people,
+    void Run(const people::People &people,
              const event::EventList &discrete_events) override;
     event::EventList CreateEvents() const override;
-    model::People CreatePopulation() const override;
+    people::People CreatePopulation() const override;
 
     // Cloning
     std::unique_ptr<Hepce> clone() const override {
@@ -42,9 +44,9 @@ private:
     int _duration;
     int _sim_seed;
 
-    model::People ReadICPopulation(const int population_size) const;
+    people::People ReadICPopulation(const int population_size) const;
 
-    model::People ReadPopPopulation(const int population_size) const;
+    people::People ReadPopPopulation(const int population_size) const;
 
     inline std::string InitialCohortSQL(int N) const {
         std::stringstream ss;
@@ -173,6 +175,13 @@ private:
         temp.pregnancy_state =
             static_cast<data::PregnancyState>(stmt.getColumn(10).getInt());
         temp_vec->emplace_back(temp);
+    }
+
+    static inline void PopulationRecordVecCallback(
+        std::any &storage, const SQLite::Statement &stmt) {
+        std::vector<data::PopulationRecord> *temp_vec =
+            std::any_cast<std::vector<data::PopulationRecord>>(&storage);
+        temp_vec->emplace_back(data::ReadPopulationRecord(stmt));
     }
 };
 } // namespace model

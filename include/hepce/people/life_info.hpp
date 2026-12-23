@@ -19,6 +19,10 @@
 namespace hepce::people {
 class LifeInfo {
 public:
+    LifeInfo(uint16_t age = 0, data::Sex sex = data::Sex::kMale,
+             bool alive = true, bool boomer = false,
+             data::DeathReason death_reason = data::DeathReason::kNa);
+
     /// Advances the person's age and time-dependent state by one timestep.
     void Grow();
 

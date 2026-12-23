@@ -4,7 +4,7 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-19                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -20,8 +20,7 @@
 
 #include <hepce/event/event.hpp>
 
-namespace hepce {
-namespace model {
+namespace hepce::model {
 /// Base interface for running a HEP-CE simulation.
 class Hepce {
 public:
@@ -43,12 +42,12 @@ public:
     /// Runs all configured events for the supplied population.
     /// @param people Population to simulate.
     /// @param discrete_events Events applied during each timestep.
-    virtual void Run(const model::People &people,
+    virtual void Run(const people::People &people,
                      const event::EventList &discrete_events) = 0;
     /// Creates the configured event list.
     virtual event::EventList CreateEvents() const = 0;
     /// Creates the initial population.
-    virtual model::People CreatePopulation() const = 0;
+    virtual people::People CreatePopulation() const = 0;
 
     /// Returns the configured simulation duration.
     virtual int GetDuration() const = 0;

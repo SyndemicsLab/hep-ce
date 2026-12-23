@@ -4,7 +4,7 @@
 // Created Date: 2023-09-13                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-04-06                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2023-2026 Syndemics Lab at Boston Medical Center             //
@@ -91,7 +91,7 @@ TEST_F(SimulationTest, RunNoopsWithEmptyPopulationAndEvents) {
          "duration = 1", "start_time = 0", "use_population_table = false"});
 
     auto sim = hepce::model::Hepce::Create(inputs, "SimRun");
-    hepce::model::People people;
+    hepce::people::People people;
     hepce::event::EventList events;
 
     EXPECT_NO_THROW(sim->Run(people, events));

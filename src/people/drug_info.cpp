@@ -13,6 +13,21 @@
 #include <hepce/people/drug_info.hpp>
 
 namespace hepce::people {
+DrugInfo::DrugInfo(data::Behavior behavior, int16_t time_of_last_usage,
+                   bool current_overdose, uint16_t overdose_count,
+                   data::MOUD moud, int16_t time_started_moud,
+                   int16_t concurrent_moud_months, int16_t total_moud_months,
+                   data::MOUDStage stage) {
+    _behavior = behavior;
+    _time_of_last_usage = time_of_last_usage;
+    _current_overdose = current_overdose;
+    _overdose_count = overdose_count;
+    _moud = moud;
+    _time_started_moud = time_started_moud;
+    _concurrent_moud_months = concurrent_moud_months;
+    _total_moud_months = total_moud_months;
+    _stage = stage;
+}
 
 void DrugInfo::ProgressTimestep(int timestep) {
     if (_behavior == data::Behavior::kNoninjection ||

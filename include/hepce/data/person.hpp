@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-// File: types.hpp                                                            //
+// File: person.hpp                                                           //
 // Project: hep-ce                                                            //
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
@@ -15,6 +15,14 @@
 #include <ostream>
 #include <sstream>
 #include <string>
+
+#include <hepce/data/care.hpp>
+#include <hepce/data/costing.hpp>
+#include <hepce/data/drug.hpp>
+#include <hepce/data/infectious_diseases.hpp>
+#include <hepce/data/life.hpp>
+#include <hepce/data/liver.hpp>
+#include <hepce/data/pregnancy.hpp>
 
 namespace hepce::data {
 /// Builds the CSV header used for population output.
@@ -111,6 +119,7 @@ POPULATION_HEADERS(bool pregnancy = false, bool hcc = false,
 }
 
 struct PersonSelect {
+    int id = 0;
     // basic characteristics
     Sex sex = Sex::kMale;
     int age = 0;
@@ -166,6 +175,7 @@ struct PersonSelect {
     int time_of_hcv_link_change = -1;
     ScreeningType hcv_link_type = ScreeningType::kNa;
     int hcv_link_count = 0;
+    ScreeningType hcv_screening_type = ScreeningType::kNa;
     // HIV
     LinkageState hiv_link_state = LinkageState::kNever;
     int time_of_hiv_link_change = -1;
@@ -179,7 +189,7 @@ struct PersonSelect {
     bool hcv_antibody_positive = false;
     int hcv_identified = false;
     int time_hcv_identified = -1;
-    int times_hcv_identified = 0;
+    int num_hcv_identifications = 0;
     int num_hcv_false_negatives = 0;
     int hcv_identifications_cleared = 0;
     // HIV
@@ -189,7 +199,8 @@ struct PersonSelect {
     bool hiv_antibody_positive = false;
     int hiv_identified = false;
     int time_hiv_identified = -1;
-    int times_hiv_identified = 0;
+    int num_hiv_identified = 0;
+    ScreeningType hiv_screening_type = ScreeningType::kNa;
     // TreatmentDetails
     // HCV
     bool initiated_hcv_treatment = false;
@@ -217,9 +228,14 @@ struct PersonSelect {
     double hiv_utility = 1.0;
     double moud_utility = 1.0;
     double overdose_utility = 1.0;
-    // NOTE: Like cost, LifetimeUtility, life_span, and discounted_life_span are
-    // used to track only the accumulation over the course of the simulated time
-    // horizon, so they are not used when creating a new person.
+    double min_utility = 0.0;
+    double mult_utility = 0.0;
+    double discounted_min_utility = 0.0;
+    double discounted_mult_utility = 0.0;
+    double life_span = 0.0;
+    double discounted_life_span = 0.0;
+    double cost = 0.0;
+    double discount_cost = 0.0;
 };
 } // namespace hepce::data
 

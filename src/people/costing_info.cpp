@@ -18,6 +18,9 @@
 
 namespace hepce::people {
 CostingInfo::CostingInfo() {
+    _discount_rate = 0.0;
+    _lifespan = 0;
+    _discounted_lifespan = 0.0;
     for (int8_t i = 0; i < static_cast<int8_t>(data::CostCategory::kCount);
          ++i) {
         _costs[static_cast<data::CostCategory>(i)] = {0.0, 0.0};
@@ -26,6 +29,28 @@ CostingInfo::CostingInfo() {
          ++i) {
         _running_utilities[static_cast<data::UtilityCategory>(i)] = 1.0;
     }
+}
+
+CostingInfo::CostingInfo(double behavior_utility, double liver_utility,
+                         double treatment_utility, double background_utility,
+                         double hiv_utility, double moud_utility,
+                         double overdose_utility,
+                         data::LifetimeUtility life_utility,
+                         uint16_t lifespan, double discounted_lifespan,
+                         data::LifetimeCost misc_cost)
+    : CostingInfo() {
+    _running_utilities[data::UtilityCategory::kBehavior] = behavior_utility;
+    _running_utilities[data::UtilityCategory::kLiver] = liver_utility;
+    _running_utilities[data::UtilityCategory::kTreatment] = treatment_utility;
+    _running_utilities[data::UtilityCategory::kBackground] =
+        background_utility;
+    _running_utilities[data::UtilityCategory::kHiv] = hiv_utility;
+    _running_utilities[data::UtilityCategory::kMoud] = moud_utility;
+    _running_utilities[data::UtilityCategory::kOverdose] = overdose_utility;
+    _life_utility = life_utility;
+    _lifespan = lifespan;
+    _discounted_lifespan = discounted_lifespan;
+    _costs[data::CostCategory::kMisc] = misc_cost;
 }
 
 data::LifetimeCost CostingInfo::CostTotals() {

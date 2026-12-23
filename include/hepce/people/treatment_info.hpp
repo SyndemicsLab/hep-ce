@@ -17,6 +17,13 @@
 namespace hepce::people {
 class TreatmentInfo {
 public:
+    TreatmentInfo(uint16_t starts_count = 0, uint16_t withdrawals_count = 0,
+                  uint16_t toxic_reactions_count = 0,
+                  uint16_t completions_count = 0, uint16_t salvages_count = 0,
+                  int16_t treatment_time_start = -1,
+                  bool in_treatment = false,
+                  bool in_salvage_treatment = false);
+
     void Start(int timestep, bool salvage = false);
     void React();
 

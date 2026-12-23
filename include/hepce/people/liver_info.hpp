@@ -17,6 +17,14 @@
 namespace hepce::people {
 class LiverInfo {
 public:
+    LiverInfo(data::FibrosisState fib_state = data::FibrosisState::kNone,
+              data::MeasuredFibrosisState measured_fib_state =
+                  data::MeasuredFibrosisState::kNone,
+              data::HCCState hcc_state = data::HCCState::kNone,
+              bool diagnosed_hcc = false, bool had_second_test = false,
+              int16_t time_last_progression = -1,
+              int16_t time_last_staged = -1);
+
     void DiagnoseFibrosis(int timestep, data::MeasuredFibrosisState measured);
     void ProgressFibrosis(int timestep);
     void GiveSecondTest();

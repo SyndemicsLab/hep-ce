@@ -13,6 +13,20 @@
 #include <hepce/people/liver_info.hpp>
 
 namespace hepce::people {
+LiverInfo::LiverInfo(data::FibrosisState fib_state,
+                     data::MeasuredFibrosisState measured_fib_state,
+                     data::HCCState hcc_state, bool diagnosed_hcc,
+                     bool had_second_test, int16_t time_last_progression,
+                     int16_t time_last_staged) {
+    _fib_state = fib_state;
+    _measured_fib_state = measured_fib_state;
+    _hcc_state = hcc_state;
+    _diagnosed_hcc = diagnosed_hcc;
+    _had_second_test = had_second_test;
+    _time_last_progression = time_last_progression;
+    _time_last_staged = time_last_staged;
+}
+
 void LiverInfo::DiagnoseFibrosis(int timestep,
                                  data::MeasuredFibrosisState measured) {
     _time_last_staged = timestep;

@@ -13,6 +13,23 @@
 #include <hepce/people/pregnancy_info.hpp>
 
 namespace hepce::people {
+PregnancyInfo::PregnancyInfo(data::PregnancyState state,
+                             int16_t pregnancy_change_time,
+                             uint16_t pregnancy_count, uint16_t infant_count,
+                             uint16_t stillbirth_count,
+                             uint16_t hcv_exposure_count,
+                             uint16_t hcv_infection_count,
+                             uint16_t hcv_test_count) {
+    _state = state;
+    _pregnancy_change_time = pregnancy_change_time;
+    _pregnancy_count = pregnancy_count;
+    _infant_count = infant_count;
+    _stillbirth_count = stillbirth_count;
+    _hcv_exposure_count = hcv_exposure_count;
+    _hcv_infection_count = hcv_infection_count;
+    _hcv_test_count = hcv_test_count;
+}
+
 void PregnancyInfo::Impregnate(int timestep) {
     _pregnancy_count++;
     _pregnancy_change_time = static_cast<int16_t>(timestep);

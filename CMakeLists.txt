@@ -91,8 +91,10 @@ set(HEPCE_HEADERS
     include/hepce/data/inputs.hpp
     include/hepce/data/life.hpp
     include/hepce/data/liver.hpp
+    include/hepce/data/person.hpp
     include/hepce/data/pregnancy.hpp
-    include/hepce/data/types.hpp
+    include/hepce/data/population.hpp
+    include/hepce/data/population_reader.hpp
     include/hepce/data/writer.hpp
 
     include/hepce/event/event_factory.hpp
@@ -147,7 +149,6 @@ set(HEPCE_INTERNAL_HEADERS
     src/event/internals/progression_internals.hpp
     src/event/internals/staging_internals.hpp
     
-    src/model/internals/sampler_internals.hpp
     src/model/internals/simulation_internals.hpp
     src/model/internals/utility_internals.hpp
 
@@ -155,7 +156,14 @@ set(HEPCE_INTERNAL_HEADERS
 )
 
 set(HEPCE_SOURCE_FILES
-    src/data/types.cpp
+    src/data/care.cpp
+    src/data/costing.cpp
+    src/data/drug.cpp
+    src/data/infectious_diseases.cpp
+    src/data/life.cpp
+    src/data/liver.cpp
+    src/data/pregnancy.cpp
+    src/data/population_reader.cpp
     src/data/writer.cpp
 
     src/event/aging.cpp

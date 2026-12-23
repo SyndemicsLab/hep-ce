@@ -18,6 +18,9 @@
 namespace hepce::people {
 class HIVInfo {
 public:
+    HIVInfo(data::HIV state = data::HIV::kNone, int16_t time_changed = -1,
+            uint16_t low_cd4_month_count = 0);
+
     inline void Infect(int timestep) {
         if (_state != data::HIV::kNone) {
             return;

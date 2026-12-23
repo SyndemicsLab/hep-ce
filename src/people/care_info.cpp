@@ -13,6 +13,31 @@
 #include <hepce/people/care_info.hpp>
 
 namespace hepce::people {
+CareInfo::CareInfo(data::ScreeningType screen_type, uint16_t ab_tests,
+                   uint16_t rna_tests, uint16_t id_count, int time_screened,
+                   int time_identified, bool antibodies, bool currently_hcv_id,
+                   data::LinkageState link_state, uint16_t link_count,
+                   int time_link_changed, uint16_t diagnoses,
+                   uint16_t id_clearances, uint16_t false_negatives,
+                   uint16_t false_positives) {
+    _screen_type = screen_type;
+    _ab_test_count = ab_tests;
+    _rna_test_count = rna_tests;
+    _identification_count = id_count;
+    _time_screen_changed = time_screened;
+    _timestep_identified = time_identified;
+    _antibodies = antibodies;
+    _currently_id[data::Disease::kHCV] = currently_hcv_id;
+
+    _link_state = link_state;
+    _link_count = link_count;
+    _time_link_changed = time_link_changed;
+    _diagnoses = diagnoses;
+    _identified_clearances = id_clearances;
+    _false_negatives = false_negatives;
+    _false_positives = false_positives;
+}
+
 void CareInfo::Screen(
     int timestep = 0, data::ScreeningTest test = data::ScreeningTest::kAb,
     data::ScreeningType type = data::ScreeningType::kBackground) {

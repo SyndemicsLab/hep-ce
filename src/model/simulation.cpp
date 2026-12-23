@@ -4,7 +4,7 @@
 // Created Date: 2025-04-22                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-21                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -45,7 +45,7 @@ HepceImpl::HepceImpl(const data::Inputs &inputs, const std::string &log_name)
     }
 }
 
-void HepceImpl::Run(const model::People &people,
+void HepceImpl::Run(const people::People &people,
                     const event::EventList &discrete_events) {
 #pragma omp parallel for
     for (int person_idx = 0; person_idx < static_cast<int>(people.size());
@@ -72,7 +72,7 @@ event::EventList HepceImpl::CreateEvents() const {
     return events;
 }
 
-model::People HepceImpl::CreatePopulation() const {
+people::People HepceImpl::CreatePopulation() const {
     int population_size =
         utils::GetIntFromConfig("simulation.population_size", _inputs);
 
@@ -86,7 +86,7 @@ model::People HepceImpl::CreatePopulation() const {
 [[deprecated(
     "The Initial Cohort Table is deprecated. Please use the Population Table "
     "instead as it provides more flexibility and control of the data.")]]
-model::People HepceImpl::ReadICPopulation(const int population_size) const {
+people::People HepceImpl::ReadICPopulation(const int population_size) const {
 
     std::any storage = std::vector<data::PersonSelect>{};
 
@@ -106,7 +106,7 @@ model::People HepceImpl::ReadICPopulation(const int population_size) const {
     }
     std::vector<data::PersonSelect> vec =
         std::any_cast<std::vector<data::PersonSelect>>(storage);
-    model::People population = {};
+    people::People population = {};
     int start_time = utils::GetIntFromConfig("simulation.start_time", _inputs);
     for (const auto &ps : vec) {
         auto person = people::Person::Create(_log_name);
@@ -117,33 +117,16 @@ model::People HepceImpl::ReadICPopulation(const int population_size) const {
     return population;
 }
 
-model::People HepceImpl::ReadPopPopulation(const int population_size) const {
+people::People HepceImpl::ReadPopPopulation(const int population_size) const {
     std::stringstream query;
-    std::vector<std::string> events = utils::SplitToVecT<std::string>(
-        utils::GetStringFromConfig("simulation.events", _inputs), ',');
+    query << data::PopulationSelectSQL() << " ORDER BY id LIMIT "
+          << std::to_string(population_size) << ";";
 
-    // this is a stopgap with plans to make Event-scoped CheckFor<X>Event
-    // functions that are static / usable throughout the model.
-    bool pregnancy = utils::FindInVector<std::string>(events, {"pregnancy"});
-    bool hcc = utils::FindInVector<std::string>(events, {"HCCScreening"});
-    bool overdose =
-        utils::FindInVector<std::string>(events, {"BehaviorChanges"});
-    bool hiv = utils::FindInVector<std::string>(
-        events,
-        {"HIVInfections", "HIVLinking", "HIVScreening", "HIVTreatment"});
-    bool moud = utils::FindInVector<std::string>(events, {"MOUD"});
-
-    // TODO: Add string santization (i.e. verify no extra special characters/numbers/phrases/etc.)
-    query << "SELECT "
-          << data::POPULATION_HEADERS(pregnancy, hcc, overdose, hiv, moud);
-    query << " FROM population ";
-    query << "ORDER BY id ";
-    query << "LIMIT " << std::to_string(population_size) << ";";
-
-    std::any storage = std::vector<data::PersonSelect>{};
+    std::any storage = std::vector<data::PopulationRecord>{};
 
     try {
-        _inputs.SelectFromDatabase(query.str(), PersonVecCallback, storage, {});
+        _inputs.SelectFromDatabase(query.str(), PopulationRecordVecCallback,
+                                   storage, {});
     } catch (std::exception &e) {
         std::stringstream msg;
         msg << "Error getting " << population_size
@@ -154,14 +137,14 @@ model::People HepceImpl::ReadPopPopulation(const int population_size) const {
 #endif
         return {};
     }
-    std::vector<data::PersonSelect> vec =
-        std::any_cast<std::vector<data::PersonSelect>>(storage);
-    model::People population = {};
+    std::vector<data::PopulationRecord> vec =
+        std::any_cast<std::vector<data::PopulationRecord>>(storage);
+    people::People population = {};
     int start_time = utils::GetIntFromConfig("simulation.start_time", _inputs);
-    for (const auto &ps : vec) {
-        auto person = people::Person::Create(_log_name);
-        person->SetPersonDetails(ps);
-        person->SetStartTime(start_time);
+    for (const auto &record : vec) {
+        people::Person person =
+            people::Person::FromPopulationRecord(record);
+        person.SetStartTimestep(start_time);
         population.push_back(std::move(person));
     }
     return population;

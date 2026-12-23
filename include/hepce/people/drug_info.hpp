@@ -19,6 +19,13 @@
 namespace hepce::people {
 class DrugInfo {
 public:
+    DrugInfo(data::Behavior behavior = data::Behavior::kNever,
+             int16_t time_of_last_usage = 0, bool current_overdose = false,
+             uint16_t overdose_count = 0, data::MOUD moud = data::MOUD::kNone,
+             int16_t _time_started_moud = 0,
+             int16_t _concurrent_moud_months = 0,
+             int16_t _total_moud_months = 0,
+             data::MOUDStage _stage = data::MOUDStage::kNone);
     /// Sets the person's drug-use behavior.
     void ChangeBehavior(int timestep, data::Behavior behavior);
     data::Behavior CurrentBehavior() const { return _behavior; }
