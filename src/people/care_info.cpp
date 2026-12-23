@@ -4,7 +4,7 @@
 // Created Date: 2026-12-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-18                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -40,6 +40,7 @@ void CareInfo::ClearDiagnosis(int timestep, bool false_negative) {
     if (_currently_id) {
         _identified_clearances++;
     }
+    _time_screen_changed = timestep;
     _currently_id = false;
     if (false_negative) {
         _false_negatives++;

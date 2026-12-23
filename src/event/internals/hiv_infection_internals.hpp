@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -42,7 +42,8 @@ public:
         return std::make_unique<HIVInfection>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     hivincidencemap_t _infection_data;
@@ -60,7 +61,7 @@ private:
                "hiv_incidence;";
     }
 
-    std::vector<double> GetInfectionProbability(const model::Person &person) {
+    std::vector<double> GetInfectionProbability(const people::Person &person) {
         if (_infection_data.empty()) {
             hepce::utils::LogWarning(
                 GetLogName(),

@@ -114,9 +114,8 @@ TEST_F(MoudTest, PostTreatmentTransitionsImmediately) {
     EXPECT_CALL(mock_sampler, GetDecision(_)).Times(0);
     EXPECT_CALL(mock_person, TransitionMOUD()).Times(1);
     EXPECT_CALL(mock_person, SetMoudStage(0)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
-        .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kMoud))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kMoud)).Times(1);
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kMoud))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
@@ -137,9 +136,8 @@ TEST_F(MoudTest, CurrentTreatmentCanTransitionToPostViaSampling) {
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(2));
     EXPECT_CALL(mock_person, TransitionMOUD()).Times(1);
     EXPECT_CALL(mock_person, SetMoudStage(0)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
-        .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kMoud))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kMoud)).Times(1);
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kMoud))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
@@ -157,9 +155,8 @@ TEST_F(MoudTest, NoneStateCanTransitionToCurrentViaSampling) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(1));
     EXPECT_CALL(mock_person, TransitionMOUD()).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
-        .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kMoud))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kMoud)).Times(1);
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kMoud))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
@@ -178,8 +175,7 @@ TEST_F(MoudTest, CurrentTreatmentSetsStageAtConfiguredStartTime) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(0));
     EXPECT_CALL(mock_person, SetMoudStage(1)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
-        .Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kMoud)).Times(1);
 
     event->Execute(mock_person, mock_sampler);
 }
@@ -198,8 +194,7 @@ TEST_F(MoudTest, CurrentTreatmentRetainsStageBetweenConfiguredStartTimes) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(0));
     EXPECT_CALL(mock_person, SetMoudStage(_)).Times(0);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
-        .Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kMoud)).Times(1);
 
     event->Execute(mock_person, mock_sampler);
 }
@@ -225,8 +220,7 @@ TEST_F(MoudTest, NoneTreatmentStartingAtConfiguredTimeSetsStage) {
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(1));
     EXPECT_CALL(mock_person, TransitionMOUD()).Times(1);
     EXPECT_CALL(mock_person, SetMoudStage(2)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
-        .Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kMoud)).Times(1);
 
     event->Execute(mock_person, mock_sampler);
 }
@@ -247,8 +241,7 @@ TEST_F(MoudTest, CurrentTreatmentUsesStageForTransitionProbability) {
         .WillOnce(Return(2));
     EXPECT_CALL(mock_person, TransitionMOUD()).Times(1);
     EXPECT_CALL(mock_person, SetMoudStage(0)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
-        .Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kMoud)).Times(1);
 
     event->Execute(mock_person, mock_sampler);
 }
@@ -269,8 +262,7 @@ TEST_F(MoudTest, MissingTransitionTupleFallsBackToGuaranteedPostProbability) {
                                   DoubleEq(0.0), DoubleEq(0.0), DoubleEq(1.0))))
         .WillOnce(Return(2));
     EXPECT_CALL(mock_person, TransitionMOUD()).Times(0);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
-        .Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kMoud)).Times(1);
 
     event->Execute(mock_person, mock_sampler);
 }
@@ -287,8 +279,7 @@ TEST_F(MoudTest, MissingTransitionTableStillExecutesWithFallbackTransition) {
                                   DoubleEq(0.0), DoubleEq(0.0), DoubleEq(1.0))))
         .WillOnce(Return(2));
     EXPECT_CALL(mock_person, TransitionMOUD()).Times(0);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
-        .Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kMoud)).Times(1);
 
     event->Execute(mock_person, mock_sampler);
 }
@@ -305,8 +296,7 @@ TEST_F(MoudTest, EmptyTransitionTableStillExecutesWithFallbackTransition) {
                                   DoubleEq(0.0), DoubleEq(0.0), DoubleEq(1.0))))
         .WillOnce(Return(2));
     EXPECT_CALL(mock_person, TransitionMOUD()).Times(0);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kMoud))
-        .Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kMoud)).Times(1);
 
     event->Execute(mock_person, mock_sampler);
 }
@@ -321,10 +311,10 @@ TEST_F(MoudTest, MissingCostTableFallsBackToDefaultCostAndUtility) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(0));
     EXPECT_CALL(mock_person, AddCost(DoubleEq(0.0), DoubleEq(0.0),
-                                     model::CostCategory::kMoud))
+                                     data::CostCategory::kMoud))
         .Times(1);
     EXPECT_CALL(mock_person,
-                SetUtility(DoubleEq(0.0), model::UtilityCategory::kMoud))
+                SetUtility(DoubleEq(0.0), data::UtilityCategory::kMoud))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
@@ -340,10 +330,10 @@ TEST_F(MoudTest, EmptyCostTableFallsBackToDefaultCostAndUtility) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(0));
     EXPECT_CALL(mock_person, AddCost(DoubleEq(0.0), DoubleEq(0.0),
-                                     model::CostCategory::kMoud))
+                                     data::CostCategory::kMoud))
         .Times(1);
     EXPECT_CALL(mock_person,
-                SetUtility(DoubleEq(0.0), model::UtilityCategory::kMoud))
+                SetUtility(DoubleEq(0.0), data::UtilityCategory::kMoud))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);

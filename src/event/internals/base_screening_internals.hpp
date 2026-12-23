@@ -1,10 +1,10 @@
 ////////////////////////////////////////////////////////////////////////////////
-// File: screening_base_internals.hpp                                         //
+// File: base_screening_internals.hpp                                         //
 // Project: hep-ce                                                            //
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -48,7 +48,7 @@ public:
 
     virtual ~ScreeningBase() = default;
 
-    void Execute(model::Person &person,
+    void Execute(people::Person &person,
                  const model::Sampler &sampler) override {
         if (!ValidExecute(person)) {
             return;
@@ -168,7 +168,7 @@ private:
     /// @brief Insert cost for screening of type \code{type}
     /// @param person The person who is accruing cost
     /// @param type The screening type, used to discern the cost to add
-    inline void InsertScreeningCost(model::Person &person,
+    inline void InsertScreeningCost(people::Person &person,
                                     const data::ScreeningType &type,
                                     const data::ScreeningTest &test) {
         if (type == data::ScreeningType::kBackground &&
@@ -186,7 +186,7 @@ private:
         }
     }
 
-    inline double GetScreeningProbability(model::Person &person,
+    inline double GetScreeningProbability(people::Person &person,
                                           const std::string &colname) {
         int age_years = static_cast<int>(person.GetAge() / 12.0);
         int gender = static_cast<int>(person.GetSex());
@@ -213,7 +213,7 @@ private:
         return probability;
     }
 
-    inline int InterventionScreen(model::Person &person,
+    inline int InterventionScreen(people::Person &person,
                                   const model::Sampler &sampler) {
         double interventionProbability =
             GetScreeningProbability(person, "intervention_screen_probability");
@@ -224,7 +224,7 @@ private:
         return decision;
     }
 
-    inline int BackgroundScreen(model::Person &person,
+    inline int BackgroundScreen(people::Person &person,
                                 const model::Sampler &sampler) {
         double backgroundProbability =
             GetScreeningProbability(person, "background_screen_probability");
@@ -242,7 +242,7 @@ private:
     /// been reached OR it is the first timestep), intervention screen"
     /// @param person The person to be checked that the conditions are met
     /// @return Whether intervention screening should happen this timestep
-    inline bool IsPeriodicScreen(model::Person &person) {
+    inline bool IsPeriodicScreen(people::Person &person) {
         bool is_periodic = (GetInterventionType() == "periodic");
         if (!is_periodic) {
             return false;
@@ -263,7 +263,7 @@ private:
                "sl.age_years) AND (at.drug_behavior = sl.drug_behavior));";
     }
 
-    inline bool HandleTestResults(model::Person &person,
+    inline bool HandleTestResults(people::Person &person,
                                   const data::ScreeningType &type,
                                   const data::ScreeningTest &test,
                                   const model::Sampler &sampler) {
@@ -280,7 +280,7 @@ private:
         return result;
     }
 
-    inline bool RunTest(model::Person &person, const data::ScreeningType &type,
+    inline bool RunTest(people::Person &person, const data::ScreeningType &type,
                         const data::ScreeningTest &test,
                         const model::Sampler &sampler) {
         double probability = GetScreeningTypeSensitivitySpecificity(
@@ -339,7 +339,7 @@ private:
 
     /// @brief The Intervention Screening Event Undertaken on a Person
     /// @param person The Person undergoing an Intervention Screening
-    inline void Screen(data::ScreeningType type, model::Person &person,
+    inline void Screen(data::ScreeningType type, people::Person &person,
                        const model::Sampler &sampler) {
         bool identified =
             person.GetScreeningDetails(GetInfectionType()).identified;

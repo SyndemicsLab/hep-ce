@@ -4,19 +4,18 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
-#ifndef HEPCE_EVENT_HCV_LINKINGINTERNALS_HPP_
-#define HEPCE_EVENT_HCV_LINKINGINTERNALS_HPP_
+#ifndef HEPCE_EVENT_INTERNALS_HCVLINKINGINTERNALS_HPP_
+#define HEPCE_EVENT_INTERNALS_HCVLINKINGINTERNALS_HPP_
 
 // Local Includes
 #include "base_linking_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 class HCVLinking : public virtual LinkingBase {
 public:
     // Factory
@@ -42,19 +41,15 @@ private:
         return "screening_and_linkage";
     }
 
-    inline data::InfectionType GetInfectionType() const override {
-        return data::InfectionType::kHcv;
-    }
-    inline bool FalsePositive(model::Person &person) override {
-        if (person.GetHCVDetails().hcv != data::HCV::kNone) {
+    inline bool FalsePositive(people::Person &person) override {
+        if (person.HCVInfo().GetHCVStatus() != data::HCV::kNone) {
             return false;
         }
-        person.FalsePositive(GetInfectionType());
+        person.CareInfo().Diagnose(person.GetCurrentTimestep(), true);
         AddFalsePositiveCost(person, GetCostCategory());
         return true;
     }
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif

@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -37,8 +37,8 @@ public:
     Overdose(const data::Inputs &inputs, const std::string &log)
         : EventBase("overdose", inputs, log) {
         LoadOverdoseData();
-        SetCostCategory(model::CostCategory::kOverdose);
-        SetUtilityCategory(model::UtilityCategory::kOverdose);
+        SetCostCategory(data::CostCategory::kOverdose);
+        SetUtilityCategory(data::UtilityCategory::kOverdose);
     }
     ~Overdose() = default;
 
@@ -47,7 +47,8 @@ public:
         return std::make_unique<Overdose>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     overdosemap_t _overdose_data;
@@ -59,7 +60,7 @@ private:
 
     void LoadOverdoseData();
 
-    void CalculateCostAndUtility(model::Person &person);
+    void CalculateCostAndUtility(people::Person &person);
 };
 } // namespace event
 } // namespace hepce

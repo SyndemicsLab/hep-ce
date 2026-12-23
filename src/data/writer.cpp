@@ -4,42 +4,34 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-19                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
 
-#include "internals/writer_internals.hpp"
+#include <hepce/data/writer.hpp>
 
 #include <filesystem>
 #include <fstream>
 #include <numeric>
 
-#include <hepce/model/costing.hpp>
-#include <hepce/model/person.hpp>
+#include <hepce/people/person.hpp>
 #include <hepce/utils/logging.hpp>
 
-namespace hepce {
-namespace data {
+namespace hepce::data {
 
-std::unique_ptr<Writer> Writer::Create(const std::string &directory,
-                                       const std::string &log_name) {
-    return std::make_unique<WriterImpl>(directory, log_name);
-}
-
-WriterImpl::WriterImpl(const std::string &directory,
-                       const std::string &log_name)
+Writer::Writer(const std::string &directory, const std::string &log_name)
     : _log_name(log_name) {
     if (!std::filesystem::exists(directory)) {
         std::filesystem::create_directory(directory);
     }
 }
 
-std::string WriterImpl::WritePopulation(const model::People &population,
-                                        const std::string &filename,
-                                        const OutputType output_type,
-                                        std::vector<int> ids) {
+std::string Writer::WritePopulation(const people::People &population,
+                                    const std::string &filename,
+                                    const OutputType output_type,
+                                    std::vector<int> ids) {
     if (ids.empty()) {
         ids.resize(population.size());
         std::iota(ids.begin(), ids.end(), 1);
@@ -48,24 +40,24 @@ std::string WriterImpl::WritePopulation(const model::People &population,
     std::ofstream csvStream;
     csvStream.open(path, std::ofstream::out);
     if (!csvStream) {
-        hepce::utils::LogError(GetLogName(),
+        hepce::utils::LogError(_log_name,
                                "Unable to open CSV Stream to write!");
         return "";
     }
     csvStream << "id," << POPULATION_HEADERS(true, true, true, true, true)
               << ",cost,discount_cost" << std::endl;
     for (int i = 0; i < population.size(); ++i) {
-        csvStream << ids[i] << "," << population[i]->MakePopulationRow()
+        csvStream << ids[i] << "," << population.at(i) //->MakePopulationRow()
                   << std::endl;
     }
     csvStream.close();
     return "success";
 }
 
-std::string WriterImpl::WriteCostsByCategory(const model::People &population,
-                                             const std::string &filename,
-                                             const OutputType output_type,
-                                             std::vector<int> ids) {
+std::string Writer::WriteCostsByCategory(const people::People &population,
+                                         const std::string &filename,
+                                         const OutputType output_type,
+                                         std::vector<int> ids) {
     if (ids.empty()) {
         ids.resize(population.size());
         std::iota(ids.begin(), ids.end(), 1);
@@ -74,7 +66,7 @@ std::string WriterImpl::WriteCostsByCategory(const model::People &population,
     std::ofstream csvStream;
     csvStream.open(path, std::ofstream::out);
     if (!csvStream) {
-        hepce::utils::LogError(GetLogName(),
+        hepce::utils::LogError(_log_name,
                                "Unable to open CSV Stream to write!");
         return "";
     }
@@ -86,14 +78,15 @@ std::string WriterImpl::WriteCostsByCategory(const model::People &population,
               << "hiv,discount_hiv" << std::endl;
     for (int i = 0; i < population.size(); ++i) {
         csvStream << ids[i] << ",";
-        const auto &person_costs = population[i]->GetCosts();
-        for (int j = 0;
-             j < static_cast<int>(hepce::model::CostCategory::kCount); ++j) {
+        const auto &person_costs =
+            population[i].CostingInfo().GetCostsByCategory();
+        for (int j = 0; j < static_cast<int>(hepce::data::CostCategory::kCount);
+             ++j) {
             const auto &category_cost =
-                person_costs.at(static_cast<hepce::model::CostCategory>(j));
-            csvStream << category_cost.first << "," << category_cost.second;
-            if (static_cast<hepce::model::CostCategory>(j + 1) ==
-                hepce::model::CostCategory::kCount) {
+                person_costs.at(static_cast<hepce::data::CostCategory>(j));
+            csvStream << category_cost.cost << "," << category_cost.discount;
+            if (static_cast<hepce::data::CostCategory>(j + 1) ==
+                hepce::data::CostCategory::kCount) {
                 break;
             }
             csvStream << ",";
@@ -103,5 +96,4 @@ std::string WriterImpl::WriteCostsByCategory(const model::People &population,
     csvStream.close();
     return "success";
 }
-} // namespace data
-} // namespace hepce
+} // namespace hepce::data

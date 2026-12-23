@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-19                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -14,16 +14,15 @@
 #include <string>
 
 // Library Includes
-#include <hepce/model/person.hpp>
 #include <hepce/model/sampler.hpp>
+#include <hepce/people/person.hpp>
 #include <hepce/utils/logging.hpp>
 #include <hepce/utils/math.hpp>
 
 // Local Includes
 #include "internals/aging_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 
 // Factory
 std::unique_ptr<Event> Aging::Create(const data::Inputs &inputs,
@@ -32,7 +31,7 @@ std::unique_ptr<Event> Aging::Create(const data::Inputs &inputs,
 }
 
 // Execution
-void Aging::Execute(model::Person &person, const model::Sampler &sampler) {
+void Aging::Execute(people::Person &person, const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
     }
@@ -40,15 +39,15 @@ void Aging::Execute(model::Person &person, const model::Sampler &sampler) {
     // timestep slightly more realistic
     AddBackgroundCostAndUtility(person);
     person.AccumulateTotalUtility(GetDiscount());
-    person.Grow();
+    person.LifeInfo().Grow();
     person.AddDiscountedLifeSpan(
         utils::Discount(1, GetDiscount(), person.GetCurrentTimestep()));
 }
 
 // Private Methods
 void Aging::LoadData() {
-    SetCostCategory(model::CostCategory::kBackground);
-    SetUtilityCategory(model::UtilityCategory::kBackground);
+    SetCostCategory(data::CostCategory::kBackground);
+    SetUtilityCategory(data::UtilityCategory::kBackground);
     _age_data.clear();
     std::any storage = agemap_t{};
     try {
@@ -80,14 +79,13 @@ void Aging::LoadData() {
     }
 }
 
-void Aging::AddBackgroundCostAndUtility(model::Person &person) const {
-    int age_years = static_cast<int>(person.GetAge() / 12.0);
-    int gender = static_cast<int>(person.GetSex());
-    int behavior = static_cast<int>(person.GetBehaviorDetails().behavior);
+void Aging::AddBackgroundCostAndUtility(people::Person &person) const {
+    int age_years = static_cast<int>(person.LifeInfo().GetAgeAsYears());
+    int gender = static_cast<int>(person.LifeInfo().GetSex());
+    int behavior = static_cast<int>(person.DrugInfo().CurrentBehavior());
     utils::tuple_3i tup = std::make_tuple(age_years, gender, behavior);
     auto cu = _age_data.at(tup);
     AddEventCost(person, cu.cost);
     AddEventUtility(person, cu.util);
 }
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

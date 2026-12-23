@@ -4,13 +4,13 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
-#ifndef HEPCE_EVENT_HCV_SCREENINGINTERNALS_HPP_
-#define HEPCE_EVENT_HCV_SCREENINGINTERNALS_HPP_
+#ifndef HEPCE_EVENT_INTERNALS_HCVSCREENINGINTERNALS_HPP_
+#define HEPCE_EVENT_INTERNALS_HCVSCREENINGINTERNALS_HPP_
 
 // STL Libraries
 #include <functional>
@@ -22,8 +22,7 @@
 // Local Includes
 #include "base_screening_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 class HCVScreening : public virtual ScreeningBase {
 public:
     // Factory
@@ -48,7 +47,6 @@ private:
         return data::InfectionType::kHcv;
     }
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif // HEPCE_EVENT_HCV_SCREENINGINTERNALS_HPP_

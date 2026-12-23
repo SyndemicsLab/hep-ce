@@ -4,7 +4,7 @@
 // Created: 2025-01-06                                                        //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-09                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -98,16 +98,16 @@ public:
     // Cost Effectiveness
     MOCK_METHOD(void, AddCost,
                 (double base_cost, double discount_cost,
-                 model::CostCategory category),
+                 data::CostCategory category),
                 (override));
 
     // Life, Quality of Life
     MOCK_METHOD(data::LifetimeUtility, GetTotalUtility, (), (const, override));
     MOCK_METHOD(void, AccumulateTotalUtility, (double discount), (override));
-    MOCK_METHOD((std::unordered_map<model::UtilityCategory, double>),
+    MOCK_METHOD((std::unordered_map<data::UtilityCategory, double>),
                 GetUtilities, (), (const, override));
-    MOCK_METHOD(void, SetUtility,
-                (double util, model::UtilityCategory category), (override));
+    MOCK_METHOD(void, SetUtility, (double util, data::UtilityCategory category),
+                (override));
     MOCK_METHOD(int, GetLifeSpan, (), (const, override));
     MOCK_METHOD(double, GetDiscountedLifeSpan, (), (const, override));
     MOCK_METHOD(void, AddDiscountedLifeSpan, (double discounted_life),
@@ -124,7 +124,7 @@ public:
     MOCK_METHOD(int, GetCurrentTimestep, (), (const, override));
     MOCK_METHOD(data::Sex, GetSex, (), (const, override));
     MOCK_METHOD(
-        (std::unordered_map<model::CostCategory, std::pair<double, double>>),
+        (std::unordered_map<data::CostCategory, std::pair<double, double>>),
         GetCosts, (), (const, override));
     MOCK_METHOD((std::pair<double, double>), GetCostTotals, (),
                 (const, override));

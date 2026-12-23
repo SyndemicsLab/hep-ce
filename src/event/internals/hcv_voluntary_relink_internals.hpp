@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -36,7 +36,8 @@ public:
         return std::make_unique<VoluntaryRelink>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     double _relink_probability = 0.0;
@@ -45,14 +46,14 @@ private:
 
     void LoadData();
 
-    inline bool RelinkInTime(const model::Person &person) const {
+    inline bool RelinkInTime(const people::Person &person) const {
         return (GetTimeSince(person,
                              person.GetLinkageDetails(data::InfectionType::kHcv)
                                  .time_link_change) <
                 _voluntary_relink_duration);
     }
 
-    inline bool Unlinked(const model::Person &person) const {
+    inline bool Unlinked(const people::Person &person) const {
         return (
             person.GetLinkageDetails(data::InfectionType::kHcv).link_state ==
             data::LinkageState::kUnlinked);

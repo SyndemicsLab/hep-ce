@@ -4,7 +4,7 @@
 // Created Date: 2026-12-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-18                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -46,7 +46,6 @@ public:
 
 private:
     uint16_t _age;
-    uint16_t _lifespan;
     data::Sex _sex;
     bool _alive;
     bool _boomer;

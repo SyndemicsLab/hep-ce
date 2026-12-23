@@ -4,7 +4,7 @@
 // Created Date: 2025-04-23                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -25,7 +25,7 @@ std::unique_ptr<Event> Staging::Create(const data::Inputs &inputs,
 }
 
 // Execute
-void Staging::Execute(model::Person &person, const model::Sampler &sampler) {
+void Staging::Execute(people::Person &person, const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
     }
@@ -114,7 +114,7 @@ void Staging::Execute(model::Person &person, const model::Sampler &sampler) {
 }
 
 void Staging::LoadData() {
-    SetCostCategory(model::CostCategory::kStaging);
+    SetCostCategory(data::CostCategory::kStaging);
 
     _staging_period =
         utils::GetIntFromConfig("fibrosis_staging.period", GetInputs());
@@ -137,7 +137,7 @@ void Staging::LoadData() {
 
 // Private Methods
 const std::vector<double>
-Staging::ProbabilityBuilder(const model::Person &person,
+Staging::ProbabilityBuilder(const people::Person &person,
                             const testmap_t &test) const {
     int fibrosis_state =
         static_cast<int>(person.GetHCVDetails().fibrosis_state);

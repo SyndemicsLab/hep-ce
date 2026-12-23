@@ -4,13 +4,13 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
-#ifndef HEPCE_EVENT_HCV_INFECTIONINTERNALS_HPP_
-#define HEPCE_EVENT_HCV_INFECTIONINTERNALS_HPP_
+#ifndef HEPCE_EVENT_INTERNALS_HCVINFECTIONINTERNALS_HPP_
+#define HEPCE_EVENT_INTERNALS_HCVINFECTIONINTERNALS_HPP_
 
 // Library Includes
 #include <hepce/utils/formatting.hpp>
@@ -18,8 +18,7 @@
 
 // Local Includes
 #include "base_event_internals.hpp"
-namespace hepce {
-namespace event {
+namespace hepce::event {
 class HCVInfection : public virtual EventBase {
 public:
     using incidencemap_t =
@@ -44,7 +43,8 @@ public:
         return std::make_unique<HCVInfection>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     incidencemap_t _infection_data;
@@ -66,9 +66,8 @@ private:
                "incidence;";
     }
 
-    std::vector<double> GetInfectionProbability(const model::Person &person);
+    std::vector<double> GetInfectionProbability(const people::Person &person);
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif

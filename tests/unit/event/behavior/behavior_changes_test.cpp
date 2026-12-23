@@ -94,7 +94,7 @@ TEST_F(BehaviorChangesTest, InvalidDecisionReturnsBeforeApplyingState) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(99));
     EXPECT_CALL(mock_person, SetBehavior(_)).Times(0);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kBehavior))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kBehavior))
         .Times(0);
 
     event->Execute(mock_person, mock_sampler);
@@ -114,9 +114,9 @@ TEST_F(BehaviorChangesTest,
                                   DoubleEq(0.0), DoubleEq(1.0))))
         .WillOnce(Return(4));
     EXPECT_CALL(mock_person, SetBehavior(data::Behavior::kInjection)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kBehavior))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kBehavior))
         .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kBehavior))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kBehavior))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
@@ -138,7 +138,7 @@ TEST_F(BehaviorChangesTest, FormerInjectionAppliesDecayAndTransitions) {
                                   DoubleNear(0.00, 0.01))))
         .WillOnce(Return(4));
     EXPECT_CALL(mock_person, SetBehavior(data::Behavior::kInjection)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kBehavior))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kBehavior))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
@@ -155,10 +155,10 @@ TEST_F(BehaviorChangesTest, MissingCostTableFallsBackToZeroCostUtility) {
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(4));
     EXPECT_CALL(mock_person, SetBehavior(data::Behavior::kInjection)).Times(1);
     EXPECT_CALL(mock_person, AddCost(DoubleEq(0.0), DoubleEq(0.0),
-                                     model::CostCategory::kBehavior))
+                                     data::CostCategory::kBehavior))
         .Times(1);
     EXPECT_CALL(mock_person,
-                SetUtility(DoubleEq(0.0), model::UtilityCategory::kBehavior))
+                SetUtility(DoubleEq(0.0), data::UtilityCategory::kBehavior))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);

@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -22,7 +22,7 @@ std::unique_ptr<Event> HIVInfection::Create(const data::Inputs &inputs,
 }
 
 // Execute
-void HIVInfection::Execute(model::Person &person,
+void HIVInfection::Execute(people::Person &person,
                            const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;

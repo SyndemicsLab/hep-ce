@@ -4,7 +4,7 @@
 // Created Date: 2025-08-08                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -50,7 +50,8 @@ public:
         return std::make_unique<Progression>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     bool _add_if_identified = false;
@@ -68,7 +69,7 @@ private:
     }
 
     inline const utils::tuple_2i
-    TupleBuilder(const model::Person &person) const {
+    TupleBuilder(const people::Person &person) const {
         int hcv_status =
             (person.GetHCVDetails().hcv == data::HCV::kNone) ? 0 : 1;
         int fibrosis_state =
@@ -76,17 +77,17 @@ private:
         return std::make_tuple(hcv_status, fibrosis_state);
     }
 
-    inline void AddProgressionCost(model::Person &person) {
+    inline void AddProgressionCost(people::Person &person) {
         AddEventCost(person, _cost_data[TupleBuilder(person)].cost);
     }
 
-    inline void AddProgressionUtility(model::Person &person) {
+    inline void AddProgressionUtility(people::Person &person) {
         AddEventUtility(person, _cost_data[TupleBuilder(person)].util);
     }
 
     /// @brief Determine if a person accrues a utility and cost.
     /// @param person The person to check if they accrue cost and utility
-    inline void ResolveLiverCostAndUtility(model::Person &person) {
+    inline void ResolveLiverCostAndUtility(people::Person &person) {
         AddProgressionUtility(person);
         data::FibrosisState fs = person.GetHCVDetails().fibrosis_state;
 

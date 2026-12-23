@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-04-13                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -27,23 +27,21 @@ std::unique_ptr<Event> HCVTreatment::Create(const data::Inputs &inputs,
 }
 
 // Execute
-void HCVTreatment::Execute(model::Person &person,
+void HCVTreatment::Execute(people::Person &person,
                            const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
     }
     // 0. Verify the person is linked before starting treatment
-    if (person.GetLinkageDetails(GetInfectionType()).link_state !=
-        data::LinkageState::kLinked) {
+    if (person.CareInfo().GetLinkState() != data::LinkageState::kLinked) {
         return;
     }
 
-    double visit_cost =
-        (person.GetTreatmentDetails(GetInfectionType()).in_salvage_treatment)
-            ? GetTreatmentCosts().salvage
-            : GetTreatmentCosts().treatment;
+    double visit_cost = person.TreatmentInfo().InSalvage()
+                            ? GetTreatmentCosts().salvage
+                            : GetTreatmentCosts().treatment;
 
-    if (!person.GetTreatmentDetails(GetInfectionType()).initiated_treatment) {
+    if (!person.TreatmentInfo().InTreatment()) {
         // 1. Check if the Person is Lost To Follow Up (LTFU)
         if (LostToFollowUp(person, sampler)) {
             return;
@@ -77,32 +75,30 @@ void HCVTreatment::Execute(model::Person &person,
     // if they achieve SVR
     int duration = GetTreatmentDuration(person);
     int time_since_starting_treatment =
-        GetTimeSince(person, person.GetTreatmentDetails(GetInfectionType())
-                                 .time_of_treatment_initiation);
+        GetTimeSince(person, person.TreatmentInfo().TimeStartedTreatment());
     if (time_since_starting_treatment == duration) {
-        person.AddCompletedTreatment(GetInfectionType());
         int decision = DecideIfPersonAchievesSVR(person, sampler);
         if (decision == 0) {
             // person achieves SVR and clears of infection, ceases treatment
             // because cured
-            person.AddSVR();
-            person.ClearHCV(false);
-            person.ClearDiagnosis(GetInfectionType());
-            QuitEngagement(person);
-        } else if (!person.GetTreatmentDetails(GetInfectionType())
-                        .in_salvage_treatment) {
-            // initiate salvage
-            person.InitiateTreatment(GetInfectionType());
+            person.TreatmentInfo().Complete();
+            person.HCVInfo().Clear(person.GetCurrentTimestep());
+            person.CareInfo().ClearDiagnosis(person.GetCurrentTimestep());
+        } else if (!person.TreatmentInfo().InSalvage()) {
+            // initiate salvage, Fail because we aren't done with treatment yet
+            person.TreatmentInfo().Fail();
+            person.TreatmentInfo().Start(true);
         } else {
-            // if salvage fails, it is a failure and treatment ceases
-            QuitEngagement(person);
+            // if salvage fails, it is a failure and treatment ceases, but we
+            // count it as a completed treatment
+            person.TreatmentInfo().Complete();
         }
     }
 }
 
 void HCVTreatment::LoadData() {
-    SetUtilityCategory(model::UtilityCategory::kTreatment);
-    SetCostCategory(model::CostCategory::kTreatment);
+    SetUtilityCategory(data::UtilityCategory::kTreatment);
+    SetCostCategory(data::CostCategory::kTreatment);
     std::any storage = hcvtreatmentmap_t{};
     try {
         GetInputs().SelectFromDatabase(TreatmentSQL(), Callback, storage, {});
@@ -141,7 +137,7 @@ void HCVTreatment::LoadData() {
     }
 }
 
-bool HCVTreatment::InitiateTreatment(model::Person &person,
+bool HCVTreatment::InitiateTreatment(people::Person &person,
                                      const model::Sampler &sampler) const {
     double treatment_initiation = 0.0;
     try {

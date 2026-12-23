@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-09                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -46,8 +46,8 @@ public:
         LoadStageData();
         LoadTransitionData();
         LoadCostData();
-        SetCostCategory(model::CostCategory::kMoud);
-        SetUtilityCategory(model::UtilityCategory::kMoud);
+        SetCostCategory(data::CostCategory::kMoud);
+        SetUtilityCategory(data::UtilityCategory::kMoud);
     }
     ~Moud() = default;
 
@@ -56,7 +56,8 @@ public:
         return std::make_unique<Moud>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     stagemap_t _stage_data;
@@ -81,12 +82,12 @@ private:
     void LoadStageData();
     void LoadTransitionData();
 
-    bool HistoryOfOud(const model::Person &person) const;
-    bool ActiveOud(const model::Person &person) const;
+    bool HistoryOfOud(const people::Person &person) const;
+    bool ActiveOud(const people::Person &person) const;
     std::vector<double>
-    GetMoudTransitionProbability(const model::Person &person) const;
-    void CalculateCostAndUtility(model::Person &person) const;
-    void UpdateStage(model::Person &person) const;
+    GetMoudTransitionProbability(const people::Person &person) const;
+    void CalculateCostAndUtility(people::Person &person) const;
+    void UpdateStage(people::Person &person) const;
 };
 } // namespace event
 } // namespace hepce

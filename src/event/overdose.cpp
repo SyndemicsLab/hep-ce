@@ -4,7 +4,7 @@
 // Created Date: 2025-05-08                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -22,7 +22,7 @@ Overdose::Create(const data::Inputs &inputs, const std::string &log_name) {
     return std::make_unique<Overdose>(inputs, log_name);
 }
 
-void Overdose::Execute(model::Person &person, const model::Sampler &sampler) {
+void Overdose::Execute(people::Person &person, const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
     }
@@ -71,7 +71,7 @@ void Overdose::LoadOverdoseData() {
     }
 }
 
-void Overdose::CalculateCostAndUtility(model::Person &person) {
+void Overdose::CalculateCostAndUtility(people::Person &person) {
     int pregnancy =
         static_cast<int>(person.GetPregnancyDetails().pregnancy_state);
     int moud = static_cast<int>(person.GetMoudDetails().moud_state);

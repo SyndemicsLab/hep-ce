@@ -4,22 +4,21 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
-#ifndef HEPCE_EVENT_BEHAVIOR_BEHAVIORCHANGES_INTERNALS_HPP_
-#define HEPCE_EVENT_BEHAVIOR_BEHAVIORCHANGES_INTERNALS_HPP_
-
-#include "base_event_internals.hpp"
+#ifndef HEPCE_EVENT_INTERNALS_BEHAVIORCHANGESINTERNALS_HPP_
+#define HEPCE_EVENT_INTERNALS_BEHAVIORCHANGESINTERNALS_HPP_
 
 #include <hepce/utils/formatting.hpp>
 #include <hepce/utils/logging.hpp>
 #include <hepce/utils/pair_hashing.hpp>
 
-namespace hepce {
-namespace event {
+#include "base_event_internals.hpp"
+
+namespace hepce::event {
 class BehaviorChanges : public virtual EventBase {
 public:
     struct behavior_transitions {
@@ -48,8 +47,8 @@ public:
               "behavior.first_year_relapse_rate", inputs)),
           _later_years_relapse_rate(utils::GetDoubleFromConfig(
               "behavior.later_years_relapse_rate", inputs)) {
-        SetCostCategory(model::CostCategory::kBehavior);
-        SetUtilityCategory(model::UtilityCategory::kBehavior);
+        SetCostCategory(data::CostCategory::kBehavior);
+        SetUtilityCategory(data::UtilityCategory::kBehavior);
         LoadCostData();
         LoadBehaviorData();
     }
@@ -62,7 +61,8 @@ public:
         return std::make_unique<BehaviorChanges>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     behaviormap_t _behavior_data;
@@ -104,14 +104,13 @@ private:
                                      data::Behavior current_behavior) const;
 
     std::vector<double>
-    GetBehaviorTransitionProbabilities(const model::Person &person) const;
+    GetBehaviorTransitionProbabilities(const people::Person &person) const;
 
     void LoadCostData();
     void LoadBehaviorData();
 
-    void CalculateCostAndUtility(model::Person &person) const;
+    void CalculateCostAndUtility(people::Person &person) const;
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif

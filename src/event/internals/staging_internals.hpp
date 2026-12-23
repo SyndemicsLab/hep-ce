@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -47,7 +47,8 @@ public:
         return std::make_unique<Staging>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     const std::string _test_one;
@@ -74,10 +75,10 @@ private:
                " FROM fibrosis;";
     }
 
-    const std::vector<double> ProbabilityBuilder(const model::Person &person,
+    const std::vector<double> ProbabilityBuilder(const people::Person &person,
                                                  const testmap_t &test) const;
 
-    inline void AddStagingCost(model::Person &person, const double &cost) {
+    inline void AddStagingCost(people::Person &person, const double &cost) {
         AddEventCost(person, cost);
     }
 

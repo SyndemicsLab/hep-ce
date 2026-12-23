@@ -4,7 +4,7 @@
 // Created Date: 2026-12-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-18                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -31,8 +31,12 @@ public:
     }
     data::HCCState GetHCCState() const { return _hcc_state; }
     bool HadSecondTest() const { return _had_second_test; }
-    int GetTimeLastProgression() const { return _time_last_progression; }
-    int GetTimeLastStaged() const { return _time_last_staged; }
+    int GetTimeLastProgression() const {
+        return static_cast<int>(_time_last_progression);
+    }
+    int GetTimeLastStaged() const {
+        return static_cast<int>(_time_last_staged);
+    }
 
 private:
     data::FibrosisState _fib_state;
@@ -40,8 +44,8 @@ private:
     data::HCCState _hcc_state;
     bool _diagnosed_hcc;
     bool _had_second_test;
-    int _time_last_progression;
-    int _time_last_staged;
+    int16_t _time_last_progression;
+    int16_t _time_last_staged;
 };
 } // namespace hepce::people
 

@@ -4,7 +4,7 @@
 // Created Date: 2025-05-08                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-09                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -22,7 +22,7 @@ std::unique_ptr<Event> Moud::Create(const data::Inputs &inputs,
     return std::make_unique<Moud>(inputs, log_name);
 }
 
-void Moud::Execute(model::Person &person, const model::Sampler &sampler) {
+void Moud::Execute(people::Person &person, const model::Sampler &sampler) {
     if (!ValidExecute(person) || !HistoryOfOud(person)) {
         return;
     }
@@ -148,18 +148,18 @@ void Moud::LoadCostData() {
     }
 }
 
-bool Moud::HistoryOfOud(const model::Person &person) const {
+bool Moud::HistoryOfOud(const people::Person &person) const {
     return (person.GetBehaviorDetails().behavior != data::Behavior::kNever);
 }
 
-bool Moud::ActiveOud(const model::Person &person) const {
+bool Moud::ActiveOud(const people::Person &person) const {
     data::Behavior b = person.GetBehaviorDetails().behavior;
     return (b == data::Behavior::kInjection ||
             b == data::Behavior::kNoninjection);
 }
 
 std::vector<double>
-Moud::GetMoudTransitionProbability(const model::Person &person) const {
+Moud::GetMoudTransitionProbability(const people::Person &person) const {
     int age_years = static_cast<int>(person.GetAge() / 12.0);
     int moud = static_cast<int>(person.GetMoudDetails().moud_state);
 
@@ -192,7 +192,7 @@ Moud::GetMoudTransitionProbability(const model::Person &person) const {
     return probs;
 }
 
-void Moud::CalculateCostAndUtility(model::Person &person) const {
+void Moud::CalculateCostAndUtility(people::Person &person) const {
     int moud_state = static_cast<int>(person.GetMoudDetails().moud_state);
     int pregnancy =
         static_cast<int>(person.GetPregnancyDetails().pregnancy_state);
@@ -214,7 +214,7 @@ void Moud::CalculateCostAndUtility(model::Person &person) const {
     AddEventUtility(person, _cost_data.at(tup).util);
 }
 
-void Moud::UpdateStage(model::Person &person) const {
+void Moud::UpdateStage(people::Person &person) const {
     int moud_duration = person.GetMoudDetails().current_state_concurrent_months;
     if (_stage_data.find(moud_duration) != _stage_data.end()) {
         person.SetMoudStage(_stage_data.at(moud_duration));

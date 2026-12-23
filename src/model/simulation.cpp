@@ -4,7 +4,7 @@
 // Created Date: 2025-04-22                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-04-08                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -109,7 +109,7 @@ model::People HepceImpl::ReadICPopulation(const int population_size) const {
     model::People population = {};
     int start_time = utils::GetIntFromConfig("simulation.start_time", _inputs);
     for (const auto &ps : vec) {
-        auto person = model::Person::Create(_log_name);
+        auto person = people::Person::Create(_log_name);
         person->SetPersonDetails(ps);
         person->SetStartTime(start_time);
         population.push_back(std::move(person));
@@ -159,7 +159,7 @@ model::People HepceImpl::ReadPopPopulation(const int population_size) const {
     model::People population = {};
     int start_time = utils::GetIntFromConfig("simulation.start_time", _inputs);
     for (const auto &ps : vec) {
-        auto person = model::Person::Create(_log_name);
+        auto person = people::Person::Create(_log_name);
         person->SetPersonDetails(ps);
         person->SetStartTime(start_time);
         population.push_back(std::move(person));

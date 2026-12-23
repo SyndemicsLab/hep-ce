@@ -115,7 +115,7 @@ TEST_F(HCVScreeningTest, OneTimeInterventionDiagnosesOnPositiveAbAndRna) {
                        data::ScreeningType::kIntervention))
         .Times(1);
     EXPECT_CALL(mock_person, Diagnose(data::InfectionType::kHcv)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kScreening))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kScreening))
         .Times(2);
 
     event->Execute(mock_person, mock_sampler);

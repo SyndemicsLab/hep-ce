@@ -4,7 +4,7 @@
 // Created Date: 2025-04-23                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-09-03                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -28,7 +28,7 @@ Pregnancy::Create(const data::Inputs &inputs, const std::string &log_name) {
 }
 
 // Execute
-void Pregnancy::Execute(model::Person &person, const model::Sampler &sampler) {
+void Pregnancy::Execute(people::Person &person, const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
     }
@@ -94,7 +94,7 @@ void Pregnancy::LoadData() {
 }
 
 // Private Methods
-void Pregnancy::ProgressPostpartum(model::Person &person) const {
+void Pregnancy::ProgressPostpartum(people::Person &person) const {
     auto state = person.GetPregnancyDetails().pregnancy_state;
     auto time = person.GetPregnancyDetails().time_of_pregnancy_change;
     switch (state) {
@@ -118,7 +118,7 @@ void Pregnancy::ProgressPostpartum(model::Person &person) const {
     }
 }
 
-void Pregnancy::AttemptHaveChild(model::Person &person,
+void Pregnancy::AttemptHaveChild(people::Person &person,
                                  const model::Sampler &sampler) {
     if (CheckStillbirth(person, sampler)) {
         person.Stillbirth();

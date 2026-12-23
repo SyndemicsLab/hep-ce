@@ -142,7 +142,7 @@ TEST_F(StagingTest, LatestMethodUsesSecondTestResultWhenEligible) {
         .WillOnce(Return(2));
     EXPECT_CALL(mock_person, DiagnoseFibrosis(_)).Times(2);
     EXPECT_CALL(mock_person, GiveSecondStagingTest()).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kStaging))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kStaging))
         .Times(2);
 
     event->Execute(mock_person, mock_sampler);
@@ -185,7 +185,7 @@ TEST_F(StagingTest, InvalidMultiTestMethodReturnsAfterSecondTestDecision) {
         .WillOnce(Return(1));
     EXPECT_CALL(mock_person, DiagnoseFibrosis(_)).Times(1);
     EXPECT_CALL(mock_person, GiveSecondStagingTest()).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kStaging))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kStaging))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);

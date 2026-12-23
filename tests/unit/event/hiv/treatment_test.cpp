@@ -4,7 +4,7 @@
 // Created Date: 2026-04-06                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-04-06                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -120,9 +120,9 @@ TEST_F(HIVTreatmentTest, ExecutesSuppressionPathWhenLinkedAndOnTreatment) {
     auto sampler = model::Sampler::Create(42, "HIVTreatmentExecSampler");
     ASSERT_NE(event, nullptr);
 
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kTreatment))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kTreatment))
         .Times(AtLeast(1));
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kTreatment))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kTreatment))
         .Times(AtLeast(1));
 
     event->Execute(mock_person, *sampler);
@@ -190,9 +190,9 @@ TEST_F(HIVTreatmentTest, StopsWhenTreatmentHasNotStartedYet) {
     ASSERT_NE(event, nullptr);
 
     EXPECT_CALL(sampler, GetDecision(_)).WillOnce(Return(1));
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kTreatment))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kTreatment))
         .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kTreatment))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kTreatment))
         .Times(0);
 
     event->Execute(mock_person, sampler);
@@ -274,13 +274,13 @@ TEST_F(HIVTreatmentTest, ToxicityAddsToxicCostsAndUtility) {
         .WillOnce(Return(1));
     EXPECT_CALL(mock_person, AddToxicReaction(data::InfectionType::kHiv))
         .Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kTreatment))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kTreatment))
         .Times(AtLeast(3));
     EXPECT_CALL(mock_person,
-                SetUtility(DoubleEq(0.72), model::UtilityCategory::kTreatment))
+                SetUtility(DoubleEq(0.72), data::UtilityCategory::kTreatment))
         .Times(1);
     EXPECT_CALL(mock_person,
-                SetUtility(DoubleEq(0.21), model::UtilityCategory::kTreatment))
+                SetUtility(DoubleEq(0.21), data::UtilityCategory::kTreatment))
         .Times(1);
 
     event->Execute(mock_person, sampler);
@@ -337,10 +337,10 @@ TEST_F(HIVTreatmentTest, WithdrawalFromHighSuppressedLosesSuppression) {
     EXPECT_CALL(mock_person, SetHIV(data::HIV::kHiUn)).Times(1);
     EXPECT_CALL(mock_person, SetHIV(data::HIV::kHiSu)).Times(1);
     EXPECT_CALL(mock_person,
-                SetUtility(DoubleEq(0.82), model::UtilityCategory::kTreatment))
+                SetUtility(DoubleEq(0.82), data::UtilityCategory::kTreatment))
         .Times(1);
     EXPECT_CALL(mock_person,
-                SetUtility(DoubleEq(0.90), model::UtilityCategory::kTreatment))
+                SetUtility(DoubleEq(0.90), data::UtilityCategory::kTreatment))
         .Times(1);
 
     event->Execute(mock_person, sampler);
@@ -396,9 +396,9 @@ TEST_F(HIVTreatmentTest, IneligiblePersonSkipsInitiationBranch) {
     ASSERT_NE(event, nullptr);
 
     EXPECT_CALL(sampler, GetDecision(_)).WillOnce(Return(1));
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kTreatment))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kTreatment))
         .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kTreatment))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kTreatment))
         .Times(0);
 
     event->Execute(mock_person, sampler);
@@ -422,7 +422,7 @@ TEST_F(HIVTreatmentTest, LostToFollowUpWithHivNoneHitsResetUtilityDefault) {
     EXPECT_CALL(sampler, GetDecision(_)).WillOnce(Return(0));
     EXPECT_CALL(mock_person, EndTreatment(data::InfectionType::kHiv)).Times(1);
     EXPECT_CALL(mock_person, Unlink(data::InfectionType::kHiv)).Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kTreatment))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kTreatment))
         .Times(0);
 
     event->Execute(mock_person, sampler);
@@ -451,7 +451,7 @@ TEST_F(HIVTreatmentTest, WithdrawalWithHivNoneUsesLoseSuppressionDefault) {
         .WillOnce(Return(0));
     EXPECT_CALL(mock_person, AddWithdrawal(data::InfectionType::kHiv)).Times(1);
     EXPECT_CALL(mock_person, SetHIV(_)).Times(0);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kTreatment))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kTreatment))
         .Times(0);
 
     event->Execute(mock_person, sampler);

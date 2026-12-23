@@ -4,7 +4,7 @@
 // Created Date: 2025-04-21                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -44,7 +44,8 @@ public:
     }
     ~HIVTreatment() = default;
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
     // Cloning
     std::unique_ptr<Event> clone() const override {
@@ -93,7 +94,7 @@ private:
             stmt.getColumn(2).getDouble();
     }
 
-    inline bool IsLowCD4(model::Person &person) {
+    inline bool IsLowCD4(people::Person &person) {
         if ((person.GetHIVDetails().hiv == data::HIV::kLoUn) ||
             (person.GetHIVDetails().hiv == data::HIV::kLoSu)) {
             return true;
@@ -101,7 +102,7 @@ private:
         return false;
     }
 
-    inline void RestoreHighCD4(model::Person &person) {
+    inline void RestoreHighCD4(people::Person &person) {
         if (person.GetHIVDetails().hiv == data::HIV::kLoUn) {
             person.SetHIV(data::HIV::kHiUn);
         } else if (person.GetHIVDetails().hiv == data::HIV::kLoSu) {
@@ -109,27 +110,27 @@ private:
         }
     }
 
-    void ResetUtility(model::Person &person) const override;
+    void ResetUtility(people::Person &person) const override;
 
-    bool InitiateTreatment(model::Person &person,
+    bool InitiateTreatment(people::Person &person,
                            const model::Sampler &sampler);
 
-    bool Withdraws(model::Person &person, const model::Sampler &sampler);
+    bool Withdraws(people::Person &person, const model::Sampler &sampler);
 
-    void CheckIfExperienceToxicity(model::Person &person,
+    void CheckIfExperienceToxicity(people::Person &person,
                                    const model::Sampler &sampler);
 
     /// @brief Used to set person's HIV utility after engaging with treatment
     /// @param
-    void SetTreatmentUtility(model::Person &person);
+    void SetTreatmentUtility(people::Person &person);
 
     /// @brief Used to reset person's HIV utility after discontinuing treatment
     /// @param
-    void ResetUtility(model::Person &person);
+    void ResetUtility(people::Person &person);
 
-    void ApplySuppression(model::Person &person);
+    void ApplySuppression(people::Person &person);
 
-    void LoseSuppression(model::Person &person);
+    void LoseSuppression(people::Person &person);
 };
 } // namespace event
 } // namespace hepce

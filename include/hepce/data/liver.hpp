@@ -4,7 +4,7 @@
 // Created Date: 2026-12-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-18                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -21,7 +21,7 @@ namespace hepce::data {
 /// the risk of development of hepatocellular carcinoma (HCC).
 /// These states strictly increase, with the possibility of progressing to
 /// HCC being possible at any time from stage F3 and higher.
-enum class FibrosisState {
+enum class FibrosisState : int8_t {
     kNone = -1, ///< No adverse liver effects
     kF0 = 0,    ///< No Scarring
     kF1 = 1,    ///< Mild Liver Scarring
@@ -47,7 +47,7 @@ FibrosisState operator++(FibrosisState &inst, int);
 /// infection that has significant mortality and morbidity rates.
 /// <a
 /// href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5863002/">Reference</a>
-enum class HCCState {
+enum class HCCState : int8_t {
     kNone = 0,  ///< No hepatocellular carcinoma
     kEarly = 1, ///< Early-stage hepatocellular carcinoma
     kLate = 2,  ///< Late-stage hepatocellular carcinoma
@@ -63,7 +63,7 @@ HCCState &operator++(HCCState &inst);
 HCCState operator++(HCCState &inst, int);
 
 /// @brief Clinically staged liver fibrosis stage
-enum class MeasuredFibrosisState {
+enum class MeasuredFibrosisState : int8_t {
     kF01 = 0, ///< Person is measured to be either F0 or F1
     kF23 = 1, ///< Person is measured to be either F2 or F3
     kF4 = 2,  ///< Person is measured to be F4 fibrosis, compensated cirrhosis

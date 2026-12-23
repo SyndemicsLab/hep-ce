@@ -95,9 +95,9 @@ TEST_F(ProgressionTest, NonInfectedOnlyResolvesCostAndUtility) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).Times(0);
     EXPECT_CALL(mock_person, SetFibrosis(_)).Times(0);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kLiver))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kLiver))
         .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kLiver))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kLiver))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
@@ -115,9 +115,9 @@ TEST_F(ProgressionTest, ProgressesFibrosisWhenSampled) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(0));
     EXPECT_CALL(mock_person, SetFibrosis(data::FibrosisState::kF1)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kLiver))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kLiver))
         .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kLiver))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kLiver))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
@@ -135,9 +135,9 @@ TEST_F(ProgressionTest, DoesNotProgressWhenSampledAsNoProgression) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(1));
     EXPECT_CALL(mock_person, SetFibrosis(_)).Times(0);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kLiver))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kLiver))
         .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kLiver))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kLiver))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
@@ -244,9 +244,9 @@ TEST_F(ProgressionTest, HandlesMissingImpactTableAndUsesDefaultCostUtility) {
     ASSERT_NE(event, nullptr);
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).Times(0);
-    EXPECT_CALL(mock_person, AddCost(0.0, 0.0, model::CostCategory::kLiver))
+    EXPECT_CALL(mock_person, AddCost(0.0, 0.0, data::CostCategory::kLiver))
         .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(0.0, model::UtilityCategory::kLiver))
+    EXPECT_CALL(mock_person, SetUtility(0.0, data::UtilityCategory::kLiver))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);
@@ -264,9 +264,9 @@ TEST_F(ProgressionTest, HandlesEmptyImpactTableAndUsesDefaultCostUtility) {
     ASSERT_NE(event, nullptr);
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).Times(0);
-    EXPECT_CALL(mock_person, AddCost(0.0, 0.0, model::CostCategory::kLiver))
+    EXPECT_CALL(mock_person, AddCost(0.0, 0.0, data::CostCategory::kLiver))
         .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(0.0, model::UtilityCategory::kLiver))
+    EXPECT_CALL(mock_person, SetUtility(0.0, data::UtilityCategory::kLiver))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);

@@ -92,7 +92,7 @@ TEST_F(HCVVoluntaryRelinkTest, RelinksWhenEligibleAndSampled) {
                 Screen(data::InfectionType::kHcv, data::ScreeningTest::kRna,
                        data::ScreeningType::kBackground))
         .Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kScreening))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kScreening))
         .Times(1);
     EXPECT_CALL(mock_person, Link(data::InfectionType::kHcv)).Times(1);
 

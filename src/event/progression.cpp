@@ -4,7 +4,7 @@
 // Created Date: 2025-08-08                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -27,7 +27,7 @@ std::unique_ptr<Event> Progression::Create(const data::Inputs &inputs,
 }
 
 // Execute
-void Progression::Execute(model::Person &person,
+void Progression::Execute(people::Person &person,
                           const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
@@ -53,8 +53,8 @@ void Progression::Execute(model::Person &person,
 }
 
 void Progression::LoadData() {
-    SetUtilityCategory(model::UtilityCategory::kLiver);
-    SetCostCategory(model::CostCategory::kLiver);
+    SetUtilityCategory(data::UtilityCategory::kLiver);
+    SetCostCategory(data::CostCategory::kLiver);
 
     _probabilities = {utils::GetDoubleFromConfig("fibrosis.f01", GetInputs()),
                       utils::GetDoubleFromConfig("fibrosis.f12", GetInputs()),

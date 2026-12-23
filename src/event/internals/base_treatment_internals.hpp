@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -50,8 +50,8 @@ public:
     TreatmentBase(const std::string &name, const data::Inputs &inputs,
                   const std::string &log)
         : EventBase(name, inputs, log) {
-        SetCostCategory(model::CostCategory::kTreatment);
-        SetUtilityCategory(model::UtilityCategory::kTreatment);
+        SetCostCategory(data::CostCategory::kTreatment);
+        SetUtilityCategory(data::UtilityCategory::kTreatment);
         LoadEligibilityData();
         LoadLostToFollowUpData();
         SetTreatmentLimit(
@@ -122,10 +122,10 @@ protected:
     virtual data::InfectionType GetInfectionType() const = 0;
     /// @brief
     /// @param
-    virtual void ResetUtility(model::Person &person) const = 0;
+    virtual void ResetUtility(people::Person &person) const = 0;
     /// @brief
     /// @param
-    inline void QuitEngagement(model::Person &person) {
+    inline void QuitEngagement(people::Person &person) {
         person.EndTreatment(GetInfectionType());
         person.Unlink(GetInfectionType());
         ResetUtility(person);
@@ -133,7 +133,7 @@ protected:
     /// @brief
     /// @param
     /// @return
-    inline bool LostToFollowUp(model::Person &person,
+    inline bool LostToFollowUp(people::Person &person,
                                const model::Sampler &sampler) {
         if ((sampler.GetDecision({_ltfu_probability[person.GetPregnancyDetails()
                                                         .pregnancy_state]}) ==
@@ -170,7 +170,7 @@ protected:
     /// 6. If they've been linked long enough
     /// @param
     /// @return
-    bool IsEligible(const model::Person &person) const {
+    bool IsEligible(const people::Person &person) const {
         auto too_many_treatments =
             ((_treatment_limit <=
               person.GetTreatmentDetails(GetInfectionType()).num_starts) &&
@@ -208,7 +208,7 @@ private:
     /// @brief
     /// @param
     /// @return
-    bool IsEligibleFibrosisStage(const model::Person &person) const {
+    bool IsEligibleFibrosisStage(const people::Person &person) const {
         std::stringstream fibrosis_state;
         fibrosis_state << person.GetHCVDetails().fibrosis_state;
         if (utils::FindInVector<std::string>(_eligibilities.fibrosis_states,
@@ -218,7 +218,7 @@ private:
         return true;
     }
 
-    bool IsEligibleTimeLastActive(const model::Person &person) const {
+    bool IsEligibleTimeLastActive(const people::Person &person) const {
         auto time = person.GetBehaviorDetails().time_last_active;
         auto time_diff = person.GetCurrentTimestep() - time;
         if (time <= -1 || time_diff > _eligibilities.time_since_last_use) {
@@ -227,7 +227,7 @@ private:
         return false;
     }
 
-    bool IsEligibleTimeSinceLinked(const model::Person &person) const {
+    bool IsEligibleTimeSinceLinked(const people::Person &person) const {
         return GetTimeSince(person, person.GetLinkageDetails(GetInfectionType())
                                         .time_link_change) >
                _eligibilities.time_since_linked;
@@ -238,7 +238,7 @@ private:
     /// @brief
     /// @param
     /// @return
-    bool IsEligibleBehavior(const model::Person &person) const {
+    bool IsEligibleBehavior(const people::Person &person) const {
         std::stringstream behavior;
         behavior << person.GetBehaviorDetails().behavior;
         if (utils::FindInVector<std::string>(_eligibilities.behavior_states,
@@ -250,7 +250,7 @@ private:
     /// @brief
     /// @param
     /// @return
-    bool IsEligiblePregnancy(const model::Person &person) const {
+    bool IsEligiblePregnancy(const people::Person &person) const {
         std::stringstream pregnancy_state;
         pregnancy_state << person.GetPregnancyDetails().pregnancy_state;
         if (pregnancy_state.str() == "na") {

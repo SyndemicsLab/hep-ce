@@ -4,22 +4,21 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
-#ifndef HEPCE_EVENT_BASE_AGINGINTERNALS_HPP_
-#define HEPCE_EVENT_BASE_AGINGINTERNALS_HPP_
+#ifndef HEPCE_EVENT_INTERNALS_AGINGINTERNALS_HPP_
+#define HEPCE_EVENT_INTERNALS_AGINGINTERNALS_HPP_
 
-#include <hepce/model/costing.hpp>
+#include <hepce/data/costing.hpp>
 #include <hepce/utils/config.hpp>
 #include <hepce/utils/pair_hashing.hpp>
 
 #include "base_event_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 class Aging : public EventBase {
 public:
     using agemap_t =
@@ -44,7 +43,8 @@ public:
         return std::make_unique<Aging>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     agemap_t _age_data;
@@ -58,9 +58,8 @@ private:
 
     /// @brief Adds person's background cost
     /// @param person The person to whom cost will be added
-    void AddBackgroundCostAndUtility(model::Person &person) const;
+    void AddBackgroundCostAndUtility(people::Person &person) const;
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif // HEPCE_EVENT_BASE_AGINGINTERNALS_HPP_

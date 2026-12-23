@@ -4,8 +4,8 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-06-10                                                  //
-// Modified By: Dimitri Baptiste                                              //
+// Last Modified: 2026-12-21                                                  //
+// Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
@@ -44,7 +44,8 @@ public:
         LoadData();
     }
     ~Pregnancy() = default;
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
     // Cloning
     std::unique_ptr<Event> clone() const override {
@@ -59,9 +60,9 @@ private:
 
     void LoadData();
 
-    void ProgressPostpartum(model::Person &person) const;
+    void ProgressPostpartum(people::Person &person) const;
 
-    inline bool CheckOldAge(const model::Person &person) {
+    inline bool CheckOldAge(const people::Person &person) {
         bool too_old = person.GetAge() > 540;
         auto ps = person.GetPregnancyDetails().pregnancy_state;
         bool pregnant = (ps == data::PregnancyState::kPregnant);
@@ -73,7 +74,7 @@ private:
         return (too_old && (!pregnant && !rpostpartum));
     }
 
-    inline bool CheckPostpartumTime(const model::Person &person) {
+    inline bool CheckPostpartumTime(const people::Person &person) {
         bool postpartum = person.GetPregnancyDetails().pregnancy_state ==
                           data::PregnancyState::kRestrictedPostpartum;
         bool valid_time =
@@ -88,7 +89,7 @@ private:
                "pregnancy;";
     }
 
-    inline bool CheckStillbirth(const model::Person &person,
+    inline bool CheckStillbirth(const people::Person &person,
                                 const model::Sampler &sampler) {
         int age = static_cast<int>(person.GetAge() / 12.0);
         std::vector<double> probs = {_pregnancy_data[age].stillbirth,
@@ -96,7 +97,7 @@ private:
         return !sampler.GetDecision(probs);
     }
 
-    inline int const GetNumberOfBirths(const model::Person &person,
+    inline int const GetNumberOfBirths(const people::Person &person,
                                        const model::Sampler &sampler) const {
 
         std::vector<double> result = {_multiple_delivery_probability,
@@ -118,7 +119,8 @@ private:
         return (sampler.GetDecision(result) == 0) ? true : false;
     }
 
-    void AttemptHaveChild(model::Person &person, const model::Sampler &sampler);
+    void AttemptHaveChild(people::Person &person,
+                          const model::Sampler &sampler);
 
     data::Child MakeChild(const data::HCV &hcv, const bool &test);
 };

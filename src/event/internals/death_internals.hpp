@@ -4,13 +4,13 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
-#ifndef HEPCE_EVENT_BASE_DEATHINTERNALS_HPP_
-#define HEPCE_EVENT_BASE_DEATHINTERNALS_HPP_
+#ifndef HEPCE_EVENT_INTERNALS_DEATHINTERNALS_HPP_
+#define HEPCE_EVENT_INTERNALS_DEATHINTERNALS_HPP_
 
 // Library Includes
 #include <hepce/utils/config.hpp>
@@ -19,8 +19,7 @@
 // Local Includes
 #include "base_event_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 class Death : public virtual EventBase {
 public:
     struct BackgroundSmr {
@@ -57,7 +56,8 @@ public:
         return std::make_unique<Death>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     const double _f4_infected_probability;
@@ -87,23 +87,22 @@ private:
         return sql.str();
     }
 
-    inline void Die(model::Person &person,
+    inline void Die(people::Person &person,
                     const data::DeathReason &reason) const {
-        person.Die(reason);
+        person.LifeInfo().Die(reason);
     }
 
-    bool ReachedMaxAge(model::Person &person) const;
+    bool ReachedMaxAge(people::Person &person) const;
 
-    bool FatalOverdose(model::Person &person, const model::Sampler &sampler);
+    bool FatalOverdose(people::Person &person, const model::Sampler &sampler);
 
-    bool HivDeath(model::Person &person, const model::Sampler &sampler) const;
+    bool HivDeath(people::Person &person, const model::Sampler &sampler) const;
 
-    double GetFibrosisMortalityProbability(model::Person &person) const;
+    double GetFibrosisMortalityProbability(people::Person &person) const;
 
-    void GetSMRandBackgroundProb(model::Person &person, double &background,
+    void GetSMRandBackgroundProb(people::Person &person, double &background,
                                  double &smr) const;
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif // HEPCE_EVENT_BASE_DEATHINTERNALS_HPP_

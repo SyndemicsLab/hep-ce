@@ -1,10 +1,10 @@
 ////////////////////////////////////////////////////////////////////////////////
-// File: linking_base_internals.hpp                                           //
+// File: base_linking_internals.hpp                                           //
 // Project: hep-ce                                                            //
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -21,8 +21,7 @@
 
 #include "base_event_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 class LinkingBase : public virtual EventBase {
 public:
     using linkmap_t =
@@ -34,16 +33,14 @@ public:
 
     virtual ~LinkingBase() = default;
 
-    void Execute(model::Person &person,
+    void Execute(people::Person &person,
                  const model::Sampler &sampler) override {
         if (!ValidExecute(person)) {
             return;
         }
         bool is_linked =
-            (person.GetLinkageDetails(GetInfectionType()).link_state ==
-             data::LinkageState::kLinked);
-        bool is_not_identified =
-            (!person.GetScreeningDetails(GetInfectionType()).identified);
+            (person.CareInfo().GetLinkState() == data::LinkageState::kLinked);
+        bool is_not_identified = !person.CareInfo().CurrentlyIdentified();
         if (is_linked || is_not_identified) {
             return;
         }
@@ -54,8 +51,7 @@ public:
 
         double prob = GetLinkProbability(person);
         int time_diff_ls =
-            GetTimeSince(person, person.GetScreeningDetails(GetInfectionType())
-                                     .time_of_last_screening);
+            GetTimeSince(person, person.CareInfo().GetTimeLastScreenChange());
         if (prob < 1.0) {
             // check if the person was recently screened, for multiplier
             bool recently_screened = (time_diff_ls <= _recent_screen_cutoff);
@@ -70,9 +66,8 @@ public:
 
         // draw from link probability
         if (sampler.GetDecision({prob}) == 0) {
-            data::ScreeningType st =
-                person.GetScreeningDetails(GetInfectionType()).screen_type;
-            person.Link(GetInfectionType());
+            data::ScreeningType st = person.CareInfo().GetScreenType();
+            person.CareInfo().Link(person.GetCurrentTimestep());
             if (st == data::ScreeningType::kIntervention) {
                 AddEventCost(person, GetInterventionCost());
             }
@@ -80,7 +75,6 @@ public:
     }
 
 protected:
-    virtual data::InfectionType GetInfectionType() const = 0;
     inline bool GetLinkingStratifiedByPregnancy() const {
         return _stratify_by_pregnancy;
     }
@@ -104,7 +98,7 @@ protected:
                                            {});
         } catch (std::exception &e) {
             std::stringstream msg;
-            msg << "Error getting " << GetInfectionType()
+            msg << "Error getting"
                 << " Linking Data: " << e.what();
             hepce::utils::LogError(GetLogName(), msg.str());
             return;
@@ -112,7 +106,7 @@ protected:
         SetLinkData(std::any_cast<linkmap_t>(storage));
         if (GetLinkData().empty()) {
             std::stringstream s;
-            s << GetInfectionType() << " Linking Data is Empty...";
+            s << "Linking Data is Empty...";
             hepce::utils::LogWarning(GetLogName(), s.str());
 #ifdef EXIT_ON_WARNING
             std::exit(EXIT_FAILURE);
@@ -150,7 +144,7 @@ protected:
     inline void SetScalingType(const std::string scaling_type) {
         if (scaling_type.empty()) {
             std::stringstream msg;
-            msg << "Scaling type is Empty: " << GetInfectionType()
+            msg << "Scaling type is Empty:"
                 << " linking behavior may be unexpected.";
             hepce::utils::LogWarning(GetLogName(), msg.str());
             return;
@@ -164,7 +158,7 @@ protected:
 
     inline linkmap_t GetLinkData() { return _link_data; }
 
-    virtual bool FalsePositive(model::Person &person) = 0;
+    virtual bool FalsePositive(people::Person &person) = 0;
 
     virtual const std::string TableName() const = 0;
 
@@ -177,16 +171,15 @@ protected:
         return ss.str();
     }
 
-    inline double GetLinkProbability(model::Person &person) {
-        int age_years = static_cast<int>((person.GetAge() / 12.0));
-        int gender = static_cast<int>(person.GetSex());
+    inline double GetLinkProbability(people::Person &person) {
+        int age_years = static_cast<int>(person.LifeInfo().GetAgeAsYears());
+        int gender = static_cast<int>(person.LifeInfo().GetSex());
         int drug_behavior =
-            static_cast<int>(person.GetBehaviorDetails().behavior);
-        int pregnancy =
-            static_cast<int>(person.GetPregnancyDetails().pregnancy_state);
+            static_cast<int>(person.DrugInfo().CurrentBehavior());
+        int pregnancy = static_cast<int>(person.PregnancyInfo().CurrentState());
         utils::tuple_4i tup =
             std::make_tuple(age_years, gender, drug_behavior, pregnancy);
-        auto t = person.GetScreeningDetails(GetInfectionType()).screen_type;
+        auto t = person.CareInfo().GetScreenType();
         if (t == data::ScreeningType::kBackground) {
             return _link_data[tup].first;
         } else if (t == data::ScreeningType::kIntervention) {
@@ -194,20 +187,22 @@ protected:
         }
         return 0.0;
     }
-    inline void AddFalsePositiveCost(model::Person &person,
-                                     const model::CostCategory &category) {
-        double discounted_cost =
-            utils::Discount(GetFalsePositiveCost(), GetDiscount(),
-                            person.GetCurrentTimestep(), false);
-        person.AddCost(GetFalsePositiveCost(), discounted_cost, category);
+
+    inline void AddFalsePositiveCost(people::Person &person,
+                                     const data::CostCategory &category) {
+        person.CostingInfo().AddCost(category, GetFalsePositiveCost(),
+                                     person.GetCurrentTimestep());
     }
+
     inline double ApplyMultiplier(double prob, double mult) {
         return utils::RateToProbability(utils::ProbabilityToRate(prob) * mult);
     }
+
     inline double ApplyExpDecay(double prob, int t) {
         return utils::RateToProbability(utils::ProbabilityToRate(prob) *
                                         exp(-t));
     }
+
     inline double ApplySigmoidalDecay(double prob, int t) {
         double rate = utils::ProbabilityToRate(prob);
         double scaled_rate = utils::SigmoidalDecay(
@@ -225,7 +220,6 @@ private:
     double _false_positive_cost = 0.0;
     std::string _scaling_type;
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif // HEPCE_EVENT_LINKINGINTERNALS_HPP_

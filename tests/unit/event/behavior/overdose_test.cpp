@@ -84,9 +84,9 @@ TEST_F(OverdoseTest, TogglesAndAppliesCostUtilityWhenOverdoseOccurs) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(0));
     EXPECT_CALL(mock_person, ToggleOverdose()).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kOverdose))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kOverdose))
         .Times(1);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kOverdose))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kOverdose))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);

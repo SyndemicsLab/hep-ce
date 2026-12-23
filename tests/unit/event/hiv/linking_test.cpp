@@ -80,7 +80,7 @@ TEST_F(HIVLinkingTest, FalsePositiveWhenHivNoneClearsDiagnosisAndCosts) {
     EXPECT_CALL(mock_sampler, GetDecision(_)).Times(0);
     EXPECT_CALL(mock_person, ClearDiagnosis(data::InfectionType::kHiv))
         .Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kHiv)).Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kHiv)).Times(1);
     EXPECT_CALL(mock_person, Link(_)).Times(0);
 
     event->Execute(mock_person, mock_sampler);
@@ -98,7 +98,7 @@ TEST_F(HIVLinkingTest, LinksWhenSampledAndInterventionAddsCost) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(0));
     EXPECT_CALL(mock_person, Link(data::InfectionType::kHiv)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kHiv)).Times(1);
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kHiv)).Times(1);
 
     event->Execute(mock_person, mock_sampler);
 }

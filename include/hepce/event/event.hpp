@@ -4,7 +4,7 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-19                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -17,9 +17,8 @@
 #include <vector>
 
 #include <hepce/data/inputs.hpp>
-
-#include <hepce/model/person.hpp>
 #include <hepce/model/sampler.hpp>
+#include <hepce/people/person.hpp>
 
 namespace hepce {
 namespace event {
@@ -34,9 +33,9 @@ public:
     virtual std::unique_ptr<Event> clone() const = 0;
 
     /// Reports whether the event can execute for a person in the current state.
-    virtual bool ValidExecute(const model::Person &person) const = 0;
+    virtual bool ValidExecute(const people::Person &person) const = 0;
     /// Applies the event to a person using the supplied sampler.
-    virtual void Execute(model::Person &person,
+    virtual void Execute(people::Person &person,
                          const model::Sampler &sampler) = 0;
 
 protected:

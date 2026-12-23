@@ -4,7 +4,7 @@
 // Created Date: 2025-04-23                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-19                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -19,8 +19,7 @@
 // Local Includes
 #include "internals/behavior_changes_internals.hpp"
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 
 // Factory
 std::unique_ptr<Event> BehaviorChanges::Create(const data::Inputs &inputs,
@@ -29,24 +28,24 @@ std::unique_ptr<Event> BehaviorChanges::Create(const data::Inputs &inputs,
 }
 
 // Execute
-void BehaviorChanges::Execute(model::Person &person,
+void BehaviorChanges::Execute(people::Person &person,
                               const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
     }
+    int timestep = person.GetCurrentTimestep();
 
     // Typical Behavior Change
     // 1. Generate the transition probabilities based on the starting
     // state
     auto probs = GetBehaviorTransitionProbabilities(person);
 
-    auto behavior = person.GetBehaviorDetails().behavior;
+    auto behavior = person.DrugInfo().CurrentBehavior();
 
     if (behavior == data::Behavior::kFormerInjection ||
         behavior == data::Behavior::kFormerNoninjection) {
-        double decay_value =
-            GetExponentialChange(person.GetCurrentTimestep() -
-                                 person.GetBehaviorDetails().time_last_active);
+        double decay_value = GetExponentialChange(
+            timestep - person.DrugInfo().LastActiveTimestep());
         ApplyDecayToRelapseProbabilities(probs, decay_value, behavior);
     }
 
@@ -61,7 +60,8 @@ void BehaviorChanges::Execute(model::Person &person,
 
     // 3. If the drawn state differs from the current state, change the
     // bools in BehaviorState to match
-    person.SetBehavior(static_cast<data::Behavior>(res));
+    person.DrugInfo().ChangeBehavior(timestep,
+                                     static_cast<data::Behavior>(res));
 
     // Insert person's behavior cost
     CalculateCostAndUtility(person);
@@ -69,11 +69,11 @@ void BehaviorChanges::Execute(model::Person &person,
 
 // Private Methods
 std::vector<double> BehaviorChanges::GetBehaviorTransitionProbabilities(
-    const model::Person &person) const {
-    int age_years = static_cast<int>(person.GetAge() / 12.0);
-    int gender = static_cast<int>(person.GetSex());
-    int behavior = static_cast<int>(person.GetBehaviorDetails().behavior);
-    int moud = static_cast<int>(person.GetMoudDetails().moud_state);
+    const people::Person &person) const {
+    int age_years = static_cast<int>(person.LifeInfo().GetAgeAsYears());
+    int gender = static_cast<int>(person.LifeInfo().GetSex());
+    int behavior = static_cast<int>(person.DrugInfo().CurrentBehavior());
+    int moud = static_cast<int>(person.DrugInfo().CurrentMOUD());
     utils::tuple_4i tup = std::make_tuple(age_years, gender, behavior, moud);
     std::vector<double> probs;
     try {
@@ -84,9 +84,9 @@ std::vector<double> BehaviorChanges::GetBehaviorTransitionProbabilities(
         std::stringstream msg;
         msg << "Behavior Transition Probabilities are not found for the person "
                "details (age, Sex, Behavior, MOUD): "
-            << age_years << ", " << person.GetSex() << ", "
-            << person.GetBehaviorDetails().behavior << ", "
-            << person.GetMoudDetails().moud_state
+            << age_years << ", " << person.LifeInfo().GetSex() << ", "
+            << person.DrugInfo().CurrentBehavior() << ", "
+            << person.DrugInfo().CurrentMOUD()
             << "! Returning guaranteed injection use.";
         hepce::utils::LogError(GetLogName(), msg.str());
         return {0.0, 0.0, 0.0, 0.0, 1.0};
@@ -179,9 +179,9 @@ void BehaviorChanges::ApplyDecayToRelapseProbabilities(
     probs[current_idx] += temp - probs[relapse_idx];
 }
 
-void BehaviorChanges::CalculateCostAndUtility(model::Person &person) const {
-    int gender = static_cast<int>(person.GetSex());
-    int behavior = static_cast<int>(person.GetBehaviorDetails().behavior);
+void BehaviorChanges::CalculateCostAndUtility(people::Person &person) const {
+    int gender = static_cast<int>(person.LifeInfo().GetSex());
+    int behavior = static_cast<int>(person.DrugInfo().CurrentBehavior());
     utils::tuple_2i tup = std::make_tuple(gender, behavior);
 
     data::CostUtil cu = {};
@@ -192,5 +192,4 @@ void BehaviorChanges::CalculateCostAndUtility(model::Person &person) const {
     AddEventCost(person, cu.cost);
     AddEventUtility(person, cu.util);
 }
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event

@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-04-06                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -24,7 +24,7 @@ std::unique_ptr<Event> Death::Create(const data::Inputs &inputs,
 }
 
 // Execute
-void Death::Execute(model::Person &person, const model::Sampler &sampler) {
+void Death::Execute(people::Person &person, const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
     }
@@ -82,7 +82,7 @@ void Death::LoadData() {
 }
 
 // Private Methods
-bool Death::ReachedMaxAge(model::Person &person) const {
+bool Death::ReachedMaxAge(people::Person &person) const {
     if (person.GetAge() >= 1200) {
         Die(person, data::DeathReason::kAge);
         return true;
@@ -125,7 +125,7 @@ void Death::LoadBackgroundMortality() {
     }
 }
 
-bool Death::FatalOverdose(model::Person &person,
+bool Death::FatalOverdose(people::Person &person,
                           const model::Sampler &sampler) {
     if (!person.GetCurrentlyOverdosing()) {
         return false;
@@ -134,7 +134,7 @@ bool Death::FatalOverdose(model::Person &person,
     if (sampler.GetDecision({_probability_of_overdose_fatality,
                              1 - _probability_of_overdose_fatality}) != 0) {
         person.ToggleOverdose();
-        SetCostCategory(model::CostCategory::kOverdose);
+        SetCostCategory(data::CostCategory::kOverdose);
         AddEventCost(person, _fatal_overdose_cost);
         return false;
     }
@@ -142,7 +142,7 @@ bool Death::FatalOverdose(model::Person &person,
     return true;
 }
 
-bool Death::HivDeath(model::Person &person,
+bool Death::HivDeath(people::Person &person,
                      const model::Sampler &sampler) const {
     if (person.GetHIVDetails().hiv == data::HIV::kNone) {
         return false;
@@ -154,7 +154,7 @@ bool Death::HivDeath(model::Person &person,
     return false;
 }
 
-double Death::GetFibrosisMortalityProbability(model::Person &person) const {
+double Death::GetFibrosisMortalityProbability(people::Person &person) const {
 
     if (person.GetHCVDetails().fibrosis_state == data::FibrosisState::kF4) {
         if (person.GetHCVDetails().hcv == data::HCV::kNone) {
@@ -174,7 +174,7 @@ double Death::GetFibrosisMortalityProbability(model::Person &person) const {
     return 0;
 }
 
-void Death::GetSMRandBackgroundProb(model::Person &person, double &background,
+void Death::GetSMRandBackgroundProb(people::Person &person, double &background,
                                     double &smr) const {
 
     if (_background_data.empty()) {

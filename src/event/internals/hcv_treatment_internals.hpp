@@ -4,20 +4,19 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
 ////////////////////////////////////////////////////////////////////////////////
-#ifndef HEPCE_EVENT_HCV_TREATMENTINTERNALS_HPP_
-#define HEPCE_EVENT_HCV_TREATMENTINTERNALS_HPP_
+#ifndef HEPCE_EVENT_INTERNALS_HCVTREATMENTINTERNALS_HPP_
+#define HEPCE_EVENT_INTERNALS_HCVTREATMENTINTERNALS_HPP_
 
 #include "base_treatment_internals.hpp"
 
 #include <hepce/utils/pair_hashing.hpp>
 
-namespace hepce {
-namespace event {
+namespace hepce::event {
 class HCVTreatment : public virtual TreatmentBase {
 public:
     struct TreatmentSQLData {
@@ -49,7 +48,8 @@ public:
         return std::make_unique<HCVTreatment>(GetInputs(), GetLogName());
     }
 
-    void Execute(model::Person &person, const model::Sampler &sampler) override;
+    void Execute(people::Person &person,
+                 const model::Sampler &sampler) override;
 
 private:
     hcvtreatmentmap_t _treatment_sql_data;
@@ -92,31 +92,29 @@ private:
                "FROM treatments;";
     }
 
-    utils::tuple_3i GetTreatmentThruple(const model::Person &person) const {
-        int geno3 = (person.GetHCVDetails().is_genotype_three) ? 1 : 0;
-        int cirr = (person.IsCirrhotic()) ? 1 : 0;
-        int salvage =
-            static_cast<int>(person.GetTreatmentDetails(GetInfectionType())
-                                 .in_salvage_treatment);
+    utils::tuple_3i GetTreatmentThruple(const people::Person &person) const {
+        int geno3 = person.HCVInfo().IsGenotypeThree() ? 1 : 0;
+        int cirr = person.LiverInfo().IsCirrhotic() ? 1 : 0;
+        int salvage = static_cast<int>(person.TreatmentInfo().InSalvage());
         return std::make_tuple(salvage, geno3, cirr);
     }
 
-    inline void ResetUtility(model::Person &person) const override {
+    inline void ResetUtility(people::Person &person) const override {
         person.SetUtility(1.0, GetUtilityCategory());
     }
 
-    bool Withdraws(model::Person &person, const model::Sampler &sampler) {
+    bool Withdraws(people::Person &person, const model::Sampler &sampler) {
         if (sampler.GetDecision(
                 {_treatment_sql_data[GetTreatmentThruple(person)]
                      .withdrawal_probability}) == 0) {
-            person.AddWithdrawal(GetInfectionType());
+            person.TreatmentInfo().Withdrawal();
             QuitEngagement(person);
             return true;
         }
         return false;
     }
 
-    void CheckIfExperienceToxicity(model::Person &person,
+    void CheckIfExperienceToxicity(people::Person &person,
                                    const model::Sampler &sampler) {
         if (sampler.GetDecision(
                 {_treatment_sql_data[GetTreatmentThruple(person)]
@@ -128,20 +126,19 @@ private:
         AddEventUtility(person, GetTreatmentUtilities().toxicity);
     }
 
-    bool InitiateTreatment(model::Person &person,
+    bool InitiateTreatment(people::Person &person,
                            const model::Sampler &sampler) const;
 
-    inline int DecideIfPersonAchievesSVR(const model::Person &person,
+    inline int DecideIfPersonAchievesSVR(const people::Person &person,
                                          const model::Sampler &sampler) {
         return sampler.GetDecision(
             {_treatment_sql_data[GetTreatmentThruple(person)].svr_probability});
     }
 
-    inline int GetTreatmentDuration(const model::Person &person) {
+    inline int GetTreatmentDuration(const people::Person &person) {
         return _treatment_sql_data[GetTreatmentThruple(person)].duration;
     }
 };
-} // namespace event
-} // namespace hepce
+} // namespace hepce::event
 
 #endif // HEPCE_EVENT_HCV_TREATMENTINTERNALS_HPP_

@@ -4,7 +4,7 @@
 // Created Date: 2025-04-21                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -25,7 +25,7 @@ std::unique_ptr<Event> HIVTreatment::Create(const data::Inputs &inputs,
 }
 
 // Execute
-void HIVTreatment::Execute(model::Person &person,
+void HIVTreatment::Execute(people::Person &person,
                            const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
@@ -92,7 +92,7 @@ void HIVTreatment::LoadData() {
 }
 
 // Private Methods
-bool HIVTreatment::InitiateTreatment(model::Person &person,
+bool HIVTreatment::InitiateTreatment(people::Person &person,
                                      const model::Sampler &sampler) {
     // do not start treatment if the individual is not eligible
     if (!IsEligible(person)) {
@@ -107,7 +107,7 @@ bool HIVTreatment::InitiateTreatment(model::Person &person,
     return false;
 }
 
-void HIVTreatment::ResetUtility(model::Person &person) const {
+void HIVTreatment::ResetUtility(people::Person &person) const {
     utils::tuple_2i key;
     switch (person.GetHIVDetails().hiv) {
     case data::HIV::kHiSu:
@@ -125,7 +125,7 @@ void HIVTreatment::ResetUtility(model::Person &person) const {
     }
 }
 
-bool HIVTreatment::Withdraws(model::Person &person,
+bool HIVTreatment::Withdraws(people::Person &person,
                              const model::Sampler &sampler) {
     if (_treatment_sql_data[_course_name].withdrawal_prob == 0) {
         // spdlog::get("main")->warn(
@@ -142,7 +142,7 @@ bool HIVTreatment::Withdraws(model::Person &person,
     return false;
 }
 
-void HIVTreatment::CheckIfExperienceToxicity(model::Person &person,
+void HIVTreatment::CheckIfExperienceToxicity(people::Person &person,
                                              const model::Sampler &sampler) {
     if (sampler.GetDecision(
             {_treatment_sql_data[_course_name].toxicity_prob}) == 1) {
@@ -155,7 +155,7 @@ void HIVTreatment::CheckIfExperienceToxicity(model::Person &person,
 
 /// @brief Used to set person's HIV utility after engaging with treatment
 /// @param
-void HIVTreatment::SetTreatmentUtility(model::Person &person) {
+void HIVTreatment::SetTreatmentUtility(people::Person &person) {
     utils::tuple_2i key;
     switch (person.GetHIVDetails().hiv) {
     case data::HIV::kHiSu:
@@ -175,7 +175,7 @@ void HIVTreatment::SetTreatmentUtility(model::Person &person) {
 
 /// @brief Used to reset person's HIV utility after discontinuing treatment
 /// @param
-void HIVTreatment::ResetUtility(model::Person &person) {
+void HIVTreatment::ResetUtility(people::Person &person) {
     utils::tuple_2i key;
     switch (person.GetHIVDetails().hiv) {
     case data::HIV::kHiSu:
@@ -193,7 +193,7 @@ void HIVTreatment::ResetUtility(model::Person &person) {
     }
 }
 
-void HIVTreatment::ApplySuppression(model::Person &person) {
+void HIVTreatment::ApplySuppression(people::Person &person) {
     switch (person.GetHIVDetails().hiv) {
     case data::HIV::kHiUn:
         person.SetHIV(data::HIV::kHiSu);
@@ -206,7 +206,7 @@ void HIVTreatment::ApplySuppression(model::Person &person) {
     }
 }
 
-void HIVTreatment::LoseSuppression(model::Person &person) {
+void HIVTreatment::LoseSuppression(people::Person &person) {
     switch (person.GetHIVDetails().hiv) {
     case data::HIV::kHiSu:
         person.SetHIV(data::HIV::kHiUn);

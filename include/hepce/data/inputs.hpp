@@ -4,7 +4,7 @@
 // Created Date: 2026-03-19                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-04-03                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -24,8 +24,7 @@
 #include <boost/property_tree/ini_parser.hpp>
 #include <boost/property_tree/ptree.hpp>
 
-namespace hepce {
-namespace data {
+namespace hepce::data {
 /// Provides access to the simulation configuration and SQLite input database.
 class Inputs {
 public:
@@ -92,7 +91,6 @@ private:
     boost::property_tree::ptree _ptree;
 };
 
-} // namespace data
-} // namespace hepce
+} // namespace hepce::data
 
 #endif // HEPCE_DATA_INPUTS_HPP_

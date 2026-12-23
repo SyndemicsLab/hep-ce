@@ -4,7 +4,7 @@
 // Created Date: 2025-04-23                                                    //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -26,7 +26,7 @@ std::unique_ptr<Event> HCVLinking::Create(const data::Inputs &inputs,
 }
 
 void HCVLinking::LoadData() {
-    SetCostCategory(model::CostCategory::kLinking);
+    SetCostCategory(data::CostCategory::kLinking);
     SetLinkingStratifiedByPregnancy(
         utils::FindInEventList("Pregnancy", GetInputs()));
     LoadLinkingData();

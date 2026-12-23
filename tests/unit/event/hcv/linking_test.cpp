@@ -124,7 +124,7 @@ TEST_F(HCVLinkingTest, FalsePositiveWhenUninfectedAddsFalsePositiveCost) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).Times(0);
     EXPECT_CALL(mock_person, FalsePositive(data::InfectionType::kHcv)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(442.39, _, model::CostCategory::kLinking))
+    EXPECT_CALL(mock_person, AddCost(442.39, _, data::CostCategory::kLinking))
         .Times(1);
     EXPECT_CALL(mock_person, Link(_)).Times(0);
 
@@ -145,7 +145,7 @@ TEST_F(HCVLinkingTest, InterventionLinkSuccessAddsInterventionCost) {
 
     EXPECT_CALL(mock_sampler, GetDecision(_)).WillOnce(Return(0));
     EXPECT_CALL(mock_person, Link(data::InfectionType::kHcv)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(0.0, _, model::CostCategory::kLinking))
+    EXPECT_CALL(mock_person, AddCost(0.0, _, data::CostCategory::kLinking))
         .Times(1);
 
     event->Execute(mock_person, mock_sampler);

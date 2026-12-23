@@ -4,7 +4,7 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-03-20                                                  //
+// Last Modified: 2026-12-22                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -27,20 +27,20 @@ std::unique_ptr<Event> HCVInfection::Create(const data::Inputs &inputs,
 }
 
 // Execute
-void HCVInfection::Execute(model::Person &person,
+void HCVInfection::Execute(people::Person &person,
                            const model::Sampler &sampler) {
     if (!ValidExecute(person)) {
         return;
     }
     // Acute cases progress to chronic after 6 consecutive months of
     // infection
-    if (person.GetHCVDetails().hcv == data::HCV::kAcute &&
-        GetTimeSince(person, person.GetHCVDetails().time_changed) >= 6) {
-        person.SetHCV(data::HCV::kChronic);
+    if (person.HCVInfo().GetHCVStatus() == data::HCV::kAcute &&
+        GetTimeSince(person, person.HCVInfo().GetTimeLastHCVChange()) >= 6) {
+        person.HCVInfo().ProgressInfection(person.GetCurrentTimestep());
     }
 
     // If already infected, skip
-    if (person.GetHCVDetails().hcv != data::HCV::kNone) {
+    if (person.HCVInfo().GetHCVStatus() != data::HCV::kNone) {
         return;
     }
 
@@ -48,11 +48,13 @@ void HCVInfection::Execute(model::Person &person,
     std::vector<double> prob = GetInfectionProbability(person);
     // decide whether person is infected; if value == 0, infect
     if (sampler.GetDecision(prob) == 0) {
-        person.InfectHCV();
         // decide whether hcv is genotype three
         if (sampler.GetDecision({_gt3_prob}) == 0) {
-            person.SetGenotypeThree(true);
+            person.HCVInfo().Infect(person.GetCurrentTimestep(), true);
+        } else {
+            person.HCVInfo().Infect(person.GetCurrentTimestep(), false);
         }
+        person.LiverInfo().ProgressFibrosis(person.GetCurrentTimestep());
     }
 }
 
@@ -79,7 +81,7 @@ void HCVInfection::LoadData() {
 
 // Private Methods
 std::vector<double>
-HCVInfection::GetInfectionProbability(const model::Person &person) {
+HCVInfection::GetInfectionProbability(const people::Person &person) {
     if (_infection_data.empty()) {
         hepce::utils::LogWarning(GetLogName(),
                                  "Infection Incidence Data is Empty. Returning "

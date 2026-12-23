@@ -4,7 +4,7 @@
 // Created Date: 2025-04-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-04-03                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -38,16 +38,12 @@ public:
 private:
     void LoadData();
 
-    inline data::InfectionType GetInfectionType() const override {
-        return data::InfectionType::kHiv;
-    }
-
     inline const std::string TableName() const override {
         return "screening_and_linkage";
     }
 
-    inline bool FalsePositive(model::Person &person) override {
-        if (person.GetHIVDetails().hiv != data::HIV::kNone) {
+    inline bool FalsePositive(people::Person &person) override {
+        if (person.HIVInfo().GetHIVStatus() != data::HIV::kNone) {
             return false;
         }
         person.ClearDiagnosis(GetInfectionType());

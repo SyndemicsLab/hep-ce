@@ -4,7 +4,7 @@
 // Created Date: 2026-12-18                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-18                                                  //
+// Last Modified: 2026-12-21                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -17,7 +17,7 @@
 
 namespace hepce::data {
 /// @brief HEP-C Infection States
-enum class HCV : int {
+enum class HCV : int8_t {
     kNone = 0,    ///< No HCV infection
     kAcute = 1,   ///< New HCV infection; sub-6 months infected
     kChronic = 2, ///< Long-term HCV infection
@@ -29,7 +29,7 @@ std::ostream &operator<<(std::ostream &os, const HCV &inst);
 HCV &operator<<(HCV &inst, const std::string &str);
 
 /// @brief HIV Infection States
-enum class HIV : int {
+enum class HIV : int8_t {
     kNone = 0, ///< No HIV infection
     kHiUn = 1, ///< High CD4 count, unsuppressed
     kHiSu = 2, ///< High CD4 count, suppressed

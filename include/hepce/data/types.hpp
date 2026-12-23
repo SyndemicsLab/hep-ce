@@ -4,7 +4,7 @@
 // Created Date: 2025-04-17                                                   //
 // Author: Matthew Carroll                                                    //
 // -----                                                                      //
-// Last Modified: 2026-12-18                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Matthew Carroll                                               //
 // -----                                                                      //
 // Copyright (c) 2025-2026 Syndemics Lab at Boston Medical Center             //
@@ -15,10 +15,8 @@
 #include <ostream>
 #include <sstream>
 #include <string>
-#include <vector>
 
-namespace hepce {
-namespace data {
+namespace hepce::data {
 /// Builds the CSV header used for population output.
 /// @param pregnancy Include pregnancy columns.
 /// @param hcc Include HCC columns.
@@ -111,170 +109,6 @@ POPULATION_HEADERS(bool pregnancy = false, bool hcc = false,
     headers << "life_span,discounted_life_span";
     return headers.str();
 }
-
-/// @brief Infection types tracked for all Persons
-enum class InfectionType : int {
-    kHcv = 0,  ///< Hepatitis C Virus
-    kHiv = 1,  ///< Human Immunodeficiency Virus
-    kCount = 2 ///< Count of `InfectionType` Enum
-};
-/// Writes an infection type to a stream.
-std::ostream &operator<<(std::ostream &os, const InfectionType &inst);
-/// Parses an infection type from a string.
-InfectionType &operator<<(InfectionType &inst, const std::string &str);
-/// Advances an infection type to its next enumerator.
-InfectionType &operator++(InfectionType &inst);
-
-/// @brief Opioid Usage Behavior Classification
-/// @details There are five possible possible usage classifications.
-enum class Behavior {
-    kNever = 0,              ///< No history of opioid use
-    kFormerNoninjection = 1, ///< Former non-injection opioid use
-    kFormerInjection = 2,    ///< Former injection opioid use
-    kNoninjection = 3,       ///< Non-injection opioid use
-    kInjection = 4,          ///< Injection opioid use
-    kCount = 5               ///< Count of `Behavior` Enum
-};
-/// Writes a behavior classification to a stream.
-std::ostream &operator<<(std::ostream &os, const Behavior &inst);
-/// Parses a behavior classification from a string.
-Behavior &operator<<(Behavior &inst, const std::string &str);
-
-/// @brief Opioid Use Disorder Treatment States (MOUDs)
-enum class MOUD {
-    kNone = 0,    ///< Never in MOUD
-    kCurrent = 1, ///< Currently in MOUD
-    kPost = 2,    ///< Recently dropped out of MOUD
-    kCount = 3    ///< Count of `MOUD` Enum
-};
-/// Writes a MOUD state to a stream.
-std::ostream &operator<<(std::ostream &os, const MOUD &inst);
-/// Parses a MOUD state from a string.
-MOUD &operator<<(MOUD &inst, const std::string &str);
-
-/// @brief Pregnancy Classification
-/// @details There are three possible pregnancy states.
-enum class PregnancyState {
-    kNa = -1,                  ///< Pregnancy is not active
-    kNone = 0,                 ///< Never pregnant
-    kPregnant = 1,             ///< Actively pregnant
-    kRestrictedPostpartum = 2, ///< Unable to get Pregnant Period
-    kYearOnePostpartum = 3,    ///< Remaining Year 1 Postpartum
-    kYearTwoPostpartum = 4,    ///< Year 2 Postpartum
-    kCount = 5                 ///< Count of `PregnancyState` Enum
-};
-/// Writes a pregnancy state to a stream.
-std::ostream &operator<<(std::ostream &os, const PregnancyState &inst);
-/// Parses a pregnancy state from a string.
-PregnancyState &operator<<(PregnancyState &inst, const std::string &str);
-
-enum class UtilityType : int {
-    kMin = 0,  ///< Minimum Utility
-    kMult = 1, ///< Multiplicative Utility
-    kCount = 2 ///< Count of elements in `UtilityType` Enum
-};
-
-struct HIVDetails {
-    HIV hiv = HIV::kNone;
-    int time_changed = -1;
-    int low_cd4_months_count = 0;
-};
-/// Writes HIV details to a stream.
-std::ostream &operator<<(std::ostream &os, const HIVDetails &inst);
-
-struct HCCDetails {
-    HCCState hcc_state = HCCState::kNone;
-    bool hcc_diagnosed = false;
-};
-/// Writes HCC details to a stream.
-std::ostream &operator<<(std::ostream &os, const HCCDetails &inst);
-
-/// @brief Attributes describing drug use behavior
-struct BehaviorDetails {
-    Behavior behavior = Behavior::kNever;
-    int time_last_active = -1;
-};
-/// Writes behavior details to a stream.
-std::ostream &operator<<(std::ostream &os, BehaviorDetails const &behav);
-
-/// @brief Attributes describing MOUD status
-struct MOUDDetails {
-    MOUD moud_state = MOUD::kNone;
-    int stage = 0;
-    int time_started_moud = -1;
-    int current_state_concurrent_months = 0;
-    int total_moud_months = 0;
-};
-/// Writes MOUD details to a stream.
-std::ostream &operator<<(std::ostream &os, MOUDDetails const &mdet);
-
-/// @brief Attributes describing pregnancy
-struct Child {
-    HCV hcv = HCV::kNone;
-    bool tested = false;
-};
-/// Writes child details to a stream.
-std::ostream &operator<<(std::ostream &os, Child const &inst);
-struct PregnancyDetails {
-    PregnancyState pregnancy_state = PregnancyState::kNa;
-    int time_of_pregnancy_change = -1;
-    int count = 0;
-    int num_infants = 0;
-    int num_stillbirths = 0;
-    int num_hcv_exposures = 0;
-    int num_hcv_infections = 0;
-    int num_hcv_tests = 0;
-    std::vector<Child> children = {};
-};
-/// Writes pregnancy details to a stream.
-std::ostream &operator<<(std::ostream &os, PregnancyDetails const &pdet);
-
-/// @brief Person attributes describing clinically assessed liver stage
-struct StagingDetails {
-    MeasuredFibrosisState measured_fibrosis_state =
-        MeasuredFibrosisState::kNone;
-    bool had_second_test = false;
-    int time_of_last_staging = -1;
-};
-/// Writes staging details to a stream.
-std::ostream &operator<<(std::ostream &os, StagingDetails const &sdet);
-
-/// @brief Attributes describing treatment state
-struct TreatmentDetails {
-    bool initiated_treatment = false;
-    int time_of_treatment_initiation = -1;
-    int num_starts = 0;
-    int num_withdrawals = 0;
-    int num_toxic_reactions = 0;
-    int num_completed = 0;
-    int num_salvages = 0;
-    bool in_salvage_treatment = false;
-};
-/// Writes treatment details to a stream.
-std::ostream &operator<<(std::ostream &os, TreatmentDetails const &tdet);
-
-/// @brief Attributes describing a person's quality of life across the
-/// course of their life
-struct LifetimeUtility {
-    double mult_util = 0.0;
-    double min_util = 0.0;
-    double discount_min_util = 0.0;
-    double discount_mult_util = 0.0;
-};
-/// Writes lifetime utility details to a stream.
-std::ostream &operator<<(std::ostream &os, LifetimeUtility const &lu);
-/// Compares two lifetime utility values.
-bool operator==(LifetimeUtility const &lhs, LifetimeUtility const &rhs);
-
-/// @brief Attributes for an associated cost and utility
-struct CostUtil {
-    double cost = 0.0;
-    double util = 0.0;
-};
-/// Writes cost and utility details to a stream.
-std::ostream &operator<<(std::ostream &os, CostUtil const &lu);
-/// Compares two cost and utility values.
-bool operator==(CostUtil const &lhs, CostUtil const &rhs);
 
 struct PersonSelect {
     // basic characteristics
@@ -387,7 +221,6 @@ struct PersonSelect {
     // used to track only the accumulation over the course of the simulated time
     // horizon, so they are not used when creating a new person.
 };
-} // namespace data
-} // namespace hepce
+} // namespace hepce::data
 
 #endif // HEPCE_DATA_TYPES_HPP_

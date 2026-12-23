@@ -148,8 +148,7 @@ TEST_F(HCVTreatmentTest, LostToFollowUpStopsBeforeInitiation) {
     EXPECT_CALL(sampler, GetDecision(_)).WillOnce(Return(0));
     EXPECT_CALL(mock_person, EndTreatment(data::InfectionType::kHcv)).Times(1);
     EXPECT_CALL(mock_person, Unlink(data::InfectionType::kHcv)).Times(1);
-    EXPECT_CALL(mock_person,
-                SetUtility(1.0, model::UtilityCategory::kTreatment))
+    EXPECT_CALL(mock_person, SetUtility(1.0, data::UtilityCategory::kTreatment))
         .Times(1);
     EXPECT_CALL(mock_person, AddCost(_, _, _)).Times(0);
 
@@ -177,7 +176,7 @@ TEST_F(HCVTreatmentTest, ToxicityAndWithdrawalPathEndsEngagement) {
     EXPECT_CALL(mock_person, AddWithdrawal(data::InfectionType::kHcv)).Times(1);
     EXPECT_CALL(mock_person, EndTreatment(data::InfectionType::kHcv)).Times(1);
     EXPECT_CALL(mock_person, Unlink(data::InfectionType::kHcv)).Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kTreatment))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kTreatment))
         .Times(AtLeast(3));
 
     event->Execute(mock_person, sampler);
@@ -270,11 +269,11 @@ TEST_F(HCVTreatmentTest, DoesNotStartTreatmentWhenInitiationDecisionFails) {
     EXPECT_CALL(sampler, GetDecision(_))
         .WillOnce(Return(1))
         .WillOnce(Return(1));
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kTreatment))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kTreatment))
         .Times(1);
     EXPECT_CALL(mock_person, InitiateTreatment(data::InfectionType::kHcv))
         .Times(0);
-    EXPECT_CALL(mock_person, SetUtility(_, model::UtilityCategory::kTreatment))
+    EXPECT_CALL(mock_person, SetUtility(_, data::UtilityCategory::kTreatment))
         .Times(0);
 
     event->Execute(mock_person, sampler);
@@ -297,10 +296,10 @@ TEST_F(HCVTreatmentTest, StartsTreatmentWhenEligibleAndSampled) {
         .WillOnce(Return(1));
     EXPECT_CALL(mock_person, InitiateTreatment(data::InfectionType::kHcv))
         .Times(1);
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kTreatment))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kTreatment))
         .Times(2);
     EXPECT_CALL(mock_person,
-                SetUtility(0.99, model::UtilityCategory::kTreatment))
+                SetUtility(0.99, data::UtilityCategory::kTreatment))
         .Times(1);
 
     event->Execute(mock_person, sampler);
@@ -323,7 +322,7 @@ TEST_F(HCVTreatmentTest, MissingInitKeyFallsBackToZeroAndReturnsSafely) {
     EXPECT_CALL(sampler, GetDecision(ElementsAre(DoubleEq(0.0))))
         .Times(2)
         .WillRepeatedly(Return(1));
-    EXPECT_CALL(mock_person, AddCost(_, _, model::CostCategory::kTreatment))
+    EXPECT_CALL(mock_person, AddCost(_, _, data::CostCategory::kTreatment))
         .Times(1);
     EXPECT_CALL(mock_person, InitiateTreatment(data::InfectionType::kHcv))
         .Times(0);
